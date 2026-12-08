@@ -57,3 +57,25 @@ Proje aşamalı olarak geliştirilecek ve yapılan çalışmalar düzenli olarak
 - ASP.NET Core Identity altyapısı eklendi.
 - Projenin derleme ve çalıştırma testleri başarıyla gerçekleştirildi.
 - README.md ve .gitignore dosyaları hazırlandı.
+
+
+### 2. Gün - 08.12.2026
+
+- Entity Framework Core komut satırı aracı
+  10.0.15 sürümüyle projeye eklendi.
+- Klinik ve klinik çalışma saatleri modelleri oluşturuldu.
+- Hizmet yönetimi modeli oluşturuldu.
+- Veteriner hekim ve uzmanlık modelleri oluşturuldu.
+- Veteriner-hizmet ve veteriner-uzmanlık ilişkileri kuruldu.
+- Veteriner müsaitlik saatleri modeli oluşturuldu.
+- Evcil hayvan ve aşı kaydı modelleri oluşturuldu.
+- Randevu modeli ve randevu durumları tanımlandı.
+- Data Annotations ile veri doğrulama altyapısı oluşturuldu.
+- ApplicationDbContext yapılandırıldı.
+- Fluent API kullanılarak tablo ilişkileri tanımlandı.
+- Primary Key, Foreign Key ve birleşik anahtarlar oluşturuldu.
+- Benzersiz indeksler ve silme kuralları tanımlandı.
+- AddVeterinaryClinicSchema migration işlemi oluşturuldu.
+- SQLite veritabanı başarıyla güncellendi.
+- SQLite Viewer ile 21 veritabanı tablosu doğrulandı.
+- Derleme ve migration uyum testleri başarıyla tamamlandı.
