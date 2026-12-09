@@ -1,0 +1,48 @@
+@page
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Erişim Reddedildi";
+    Response.StatusCode = 403;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body text-center p-5">
+
+                    <h1 class="display-1 fw-bold text-danger">
+                        403
+                    </h1>
+
+                    <h2 class="fw-bold">
+                        Erişim Reddedildi
+                    </h2>
+
+                    <p class="text-muted my-4">
+                        Bu sayfayı görüntülemek için gerekli
+                        yetkiye sahip değilsiniz.
+                    </p>
+
+                    <a asp-area=""
+                       asp-controller="Panel"
+                       asp-action="Index"
+                       class="btn btn-success">
+                        Panelime Dön
+                    </a>
+
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Ana Sayfa
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

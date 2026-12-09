@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Üye Paneli";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-bold text-success">Üye Paneli</h1>
+        <p class="text-muted">
+            Hoş geldiniz, @User.Identity?.Name
+        </p>
+    </div>
+
+    <div class="alert alert-success">
+        VetCare hesabınıza başarıyla giriş yaptınız.
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Evcil Hayvanlarım</h5>
+                    <p class="text-muted">
+                        Evcil hayvanlarınızı kaydedin ve yönetin.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Randevularım</h5>
+                    <p class="text-muted">
+                        Yeni randevu alın ve randevularınızı takip edin.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Aşı Geçmişi</h5>
+                    <p class="text-muted">
+                        Hayvanlarınızın aşı kayıtlarını görüntüleyin.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

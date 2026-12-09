@@ -79,3 +79,26 @@ Proje aşamalı olarak geliştirilecek ve yapılan çalışmalar düzenli olarak
 - SQLite veritabanı başarıyla güncellendi.
 - SQLite Viewer ile 21 veritabanı tablosu doğrulandı.
 - Derleme ve migration uyum testleri başarıyla tamamlandı.
+
+
+### 3. Gün - 09.12.2026
+
+- ASP.NET Core Identity yapılandırması geliştirildi.
+- Admin, Veteriner ve Üye rolleri tanımlandı.
+- RoleNames sınıfı ile rol isimleri merkezi hale getirildi.
+- IdentitySeeder ile otomatik rol oluşturma sistemi geliştirildi.
+- Proje gereksinimlerine uygun admin hesabı oluşturuldu.
+- User Secrets ile admin hesap bilgileri yapılandırıldı.
+- Parola güvenlik ve hesap kilitleme kuralları tanımlandı.
+- Türkçe kayıt olma ve giriş yapma sayfaları oluşturuldu.
+- Yeni kullanıcılara otomatik Üye rolü atanması sağlandı.
+- Kullanıcı oluşturma ve rol atama işlemlerinde
+  transaction kullanıldı.
+- Admin, Veteriner ve Üye paneli altyapıları oluşturuldu.
+- Rol bazlı yetkilendirme uygulandı.
+- Giriş sonrası otomatik panel yönlendirmesi eklendi.
+- Güvenli yerel URL yönlendirme kontrolü uygulandı.
+- Kullanıcı menüsü Türkçeleştirildi.
+- 403 Erişim Reddedildi sayfası oluşturuldu.
+- İstemci ve sunucu tarafı form doğrulama altyapısı eklendi.
+- Giriş, kayıt, çıkış ve yetkisiz erişim testleri yapıldı.
