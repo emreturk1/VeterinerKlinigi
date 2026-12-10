@@ -1,0 +1,196 @@
+@model IEnumerable<VeterinerKlinigi.Models.Veterinarian>
+
+@{
+    ViewData["Title"] = "Veteriner Yönetimi";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h1 class="fw-bold text-success">
+                Veteriner Yönetimi
+            </h1>
+
+            <p class="text-muted">
+                Kliniğinizde görev yapan veterinerleri yönetin.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a asp-controller="Panel"
+               asp-action="Admin"
+               class="btn btn-outline-secondary">
+                Admin Paneline Dön
+            </a>
+
+            <a asp-action="Edit"
+               class="btn btn-success">
+                + Yeni Veteriner
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+
+                <h4>Henüz veteriner bulunmuyor.</h4>
+
+                <p class="text-muted">
+                    Yeni bir veteriner oluşturarak başlayabilirsiniz.
+                </p>
+
+                <a asp-action="Edit"
+                   class="btn btn-success">
+                    İlk Veterineri Ekle
+                </a>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-xl-4">
+
+                    <div class="card border-0 shadow-sm
+                                rounded-4 h-100">
+
+                        <div class="card-body p-4">
+
+                            <div class="d-flex
+                                        justify-content-between
+                                        align-items-center">
+
+                                <h5 class="fw-bold mb-0">
+                                    @item.FullName
+                                </h5>
+
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        Aktif
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Pasif
+                                    </span>
+                                }
+
+                            </div>
+
+                            <p class="text-muted mt-2">
+                                @item.User?.Email
+                            </p>
+
+                            <p>
+                                <strong>Telefon:</strong>
+                                @(item.Phone ?? "-")
+                            </p>
+
+                            <hr />
+
+                            <h6 class="fw-semibold">
+                                Uzmanlık Alanları
+                            </h6>
+
+                            @foreach (var specialty in
+                                item.VeterinarianSpecialties)
+                            {
+                                <span class="badge bg-light
+                                             text-dark border mb-1">
+
+                                    @specialty.Specialty?.Name
+
+                                </span>
+                            }
+
+                            <h6 class="fw-semibold mt-3">
+                                Hizmetler
+                            </h6>
+
+                            @foreach (var service in
+                                item.VeterinarianServices)
+                            {
+                                <span class="badge bg-success mb-1">
+                                    @service.Service?.Name
+                                </span>
+                            }
+
+                        </div>
+
+                        <div class="card-footer bg-white
+                                    border-0 p-3">
+
+                            <div class="d-flex gap-2 flex-wrap">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Detay
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-warning">
+                                    Düzenle
+                                </a>
+
+                                <a asp-controller="VeterinarianAvailabilities"
+                                   asp-action="Index"
+                                   asp-route-veterinarianId="@item.Id"
+                                   class="btn btn-sm btn-outline-success">
+                                    Müsaitlik
+</a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Veteriner ve kullanıcı hesabı silinecek. Emin misiniz?');">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Sil
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

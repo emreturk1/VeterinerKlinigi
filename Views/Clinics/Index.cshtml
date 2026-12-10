@@ -1,0 +1,153 @@
+@model VeterinerKlinigi.Models.Clinic
+
+@{
+    ViewData["Title"] = "Klinik Yönetimi";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold text-success">
+                Klinik Yönetimi
+            </h1>
+
+            <p class="text-muted">
+                Kliniğinizin genel bilgilerini yönetin.
+            </p>
+        </div>
+
+        <a asp-controller="Panel"
+           asp-action="Admin"
+           class="btn btn-outline-secondary">
+            Admin Paneline Dön
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success
+                    alert-dismissible fade show">
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="mb-0">Klinik Bilgileri</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-controller="Clinics"
+                  asp-action="Save"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-12">
+                        <label asp-for="Name"
+                               class="form-label">
+                            Klinik Adı
+                        </label>
+
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Klinik adını giriniz" />
+
+                        <span asp-validation-for="Name"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone"
+                               class="form-label">
+                            Telefon
+                        </label>
+
+                        <input asp-for="Phone"
+                               class="form-control"
+                               type="tel"
+                               placeholder="05XX XXX XX XX" />
+
+                        <span asp-validation-for="Phone"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email"
+                               class="form-label">
+                            E-posta
+                        </label>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               type="email"
+                               placeholder="info@vetcare.com" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address"
+                               class="form-label">
+                            Adres
+                        </label>
+
+                        <textarea asp-for="Address"
+                                  class="form-control"
+                                  rows="3"></textarea>
+
+                        <span asp-validation-for="Address"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description"
+                               class="form-label">
+                            Klinik Hakkında
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="5"></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <button type="submit"
+                        class="btn btn-success px-4">
+                    Bilgileri Kaydet
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

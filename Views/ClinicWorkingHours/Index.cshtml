@@ -1,0 +1,184 @@
+@model VeterinerKlinigi.ViewModels.ClinicHoursViewModel
+
+@{
+    ViewData["Title"] = "Klinik Çalışma Saatleri";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h1 class="fw-bold text-success">
+                Klinik Çalışma Saatleri
+            </h1>
+
+            <p class="text-muted">
+                Kliniğinizin haftalık çalışma programını düzenleyin.
+            </p>
+        </div>
+
+        <a asp-controller="Panel"
+           asp-action="Admin"
+           class="btn btn-outline-secondary">
+            Admin Paneline Dön
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="mb-0">Haftalık Çalışma Programı</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-controller="ClinicWorkingHours"
+                  asp-action="Save"
+                  method="post"
+                  id="workingHoursForm">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle table-hover">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Gün</th>
+                                <th>Açılış Saati</th>
+                                <th>Kapanış Saati</th>
+                                <th>Kapalı</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @for (int i = 0; i < Model.Days.Count; i++)
+                            {
+                                <tr data-day-row>
+
+                                    <td class="fw-semibold">
+                                        @Model.Days[i].DayName
+
+                                        <input asp-for="Days[i].Day"
+                                               type="hidden" />
+                                    </td>
+
+                                    <td>
+                                        <input asp-for="Days[i].OpeningTime"
+                                               asp-format="{0:HH:mm}"
+                                               type="time"
+                                               class="form-control"
+                                               data-opening
+                                               required />
+
+                                        <span asp-validation-for="Days[i].OpeningTime"
+                                              class="text-danger"></span>
+                                    </td>
+
+                                    <td>
+                                        <input asp-for="Days[i].ClosingTime"
+                                               asp-format="{0:HH:mm}"
+                                               type="time"
+                                               class="form-control"
+                                               data-closing
+                                               required />
+
+                                        <span asp-validation-for="Days[i].ClosingTime"
+                                              class="text-danger"></span>
+                                    </td>
+
+                                    <td>
+                                        <div class="form-check">
+                                            <input asp-for="Days[i].IsClosed"
+                                                   class="form-check-input"
+                                                   data-closed />
+
+                                            <label asp-for="Days[i].IsClosed"
+                                                   class="form-check-label">
+                                                Kapalı
+                                            </label>
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    Kapalı olarak işaretlenen günlerde
+                    randevu alınamayacaktır.
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success px-4">
+                    Çalışma Saatlerini Kaydet
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.querySelectorAll("[data-day-row]")
+            .forEach(function (row) {
+
+                const opening =
+                    row.querySelector("[data-opening]");
+
+                const closing =
+                    row.querySelector("[data-closing]");
+
+                const closed =
+                    row.querySelector("[data-closed]");
+
+                function validateHours() {
+
+                    closing.setCustomValidity("");
+
+                    if (!closed.checked &&
+                        opening.value &&
+                        closing.value &&
+                        closing.valueAsNumber <= opening.valueAsNumber) {
+
+                        closing.setCustomValidity(
+                            "Kapanış saati açılış saatinden sonra olmalıdır."
+                        );
+                    }
+
+                    row.classList.toggle(
+                        "table-secondary", closed.checked);
+                }
+
+                opening.addEventListener("input", validateHours);
+                closing.addEventListener("input", validateHours);
+                closed.addEventListener("change", validateHours);
+
+                validateHours();
+            });
+    </script>
+}

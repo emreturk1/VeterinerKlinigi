@@ -1,0 +1,184 @@
+@model VeterinerKlinigi.ViewModels.AvailabilityFormViewModel
+
+@{
+    bool isEdit = Model.Id.HasValue;
+
+    ViewData["Title"] = isEdit
+        ? "Müsaitliği Düzenle"
+        : "Yeni Müsaitlik Ekle";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+
+            <h1 class="fw-bold text-success">
+                @ViewData["Title"]
+            </h1>
+
+            <p class="text-muted">
+                @Model.VeterinarianName
+            </p>
+
+        </div>
+
+        <a asp-action="Index"
+           asp-route-veterinarianId="@Model.VeterinarianId"
+           class="btn btn-outline-secondary">
+            Müsaitlik Listesine Dön
+        </a>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="mb-0">Müsaitlik Bilgileri</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Save"
+                  asp-route-veterinarianId="@Model.VeterinarianId"
+                  asp-route-editId="@Model.Id"
+                  method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Day"
+                           class="form-label"></label>
+
+                    <select asp-for="Day"
+                            class="form-select">
+
+                        <option value="">Gün seçiniz</option>
+                        <option value="1">Pazartesi</option>
+                        <option value="2">Salı</option>
+                        <option value="3">Çarşamba</option>
+                        <option value="4">Perşembe</option>
+                        <option value="5">Cuma</option>
+                        <option value="6">Cumartesi</option>
+                        <option value="0">Pazar</option>
+
+                    </select>
+
+                    <span asp-validation-for="Day"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="StartTime"
+                               class="form-label"></label>
+
+                        <input asp-for="StartTime"
+                               asp-format="{0:HH:mm}"
+                               type="time"
+                               class="form-control"
+                               required />
+
+                        <span asp-validation-for="StartTime"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="EndTime"
+                               class="form-label"></label>
+
+                        <input asp-for="EndTime"
+                               asp-format="{0:HH:mm}"
+                               type="time"
+                               class="form-control"
+                               required />
+
+                        <span asp-validation-for="EndTime"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+                <div class="form-check form-switch mb-4">
+
+                    <input asp-for="IsActive"
+                           class="form-check-input" />
+
+                    <label asp-for="IsActive"
+                           class="form-check-label"></label>
+
+                </div>
+
+                <div class="alert alert-info">
+
+                    Aktif müsaitlikler klinik çalışma saatleri
+                    içerisinde olmalı ve mevcut müsaitliklerle
+                    çakışmamalıdır.
+
+                </div>
+
+                <hr />
+
+                <button type="submit"
+                        class="btn btn-success px-4">
+
+                    @(isEdit
+                        ? "Değişiklikleri Kaydet"
+                        : "Müsaitliği Oluştur")
+
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-veterinarianId="@Model.VeterinarianId"
+                   class="btn btn-outline-secondary">
+                    İptal
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const start = document.getElementById("StartTime");
+        const end = document.getElementById("EndTime");
+
+        function validateTimes() {
+
+            end.setCustomValidity("");
+
+            if (start.value &&
+                end.value &&
+                end.valueAsNumber <= start.valueAsNumber) {
+
+                end.setCustomValidity(
+                    "Bitiş saati başlangıç saatinden sonra olmalıdır."
+                );
+            }
+        }
+
+        start.addEventListener("input", validateTimes);
+        end.addEventListener("input", validateTimes);
+
+        validateTimes();
+
+    </script>
+}

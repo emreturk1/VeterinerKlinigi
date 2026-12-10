@@ -1,0 +1,151 @@
+@model VeterinerKlinigi.Models.Veterinarian
+
+@{
+    ViewData["Title"] = "Veteriner Detayları";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <h1 class="fw-bold text-success">
+            Veteriner Detayları
+        </h1>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Veteriner Listesine Dön
+        </a>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-header bg-success text-white py-3">
+            <h4 class="mb-0">@Model.FullName</h4>
+        </div>
+
+        <div class="card-body p-4">
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Veteriner Numarası</dt>
+                <dd class="col-sm-8">@Model.Id</dd>
+
+                <dt class="col-sm-4">Ad Soyad</dt>
+                <dd class="col-sm-8">@Model.FullName</dd>
+
+                <dt class="col-sm-4">E-posta</dt>
+                <dd class="col-sm-8">@Model.User?.Email</dd>
+
+                <dt class="col-sm-4">Telefon</dt>
+                <dd class="col-sm-8">@(Model.Phone ?? "-")</dd>
+
+                <dt class="col-sm-4">Biyografi</dt>
+                <dd class="col-sm-8">
+                    @(Model.Biography ?? "Biyografi bulunmuyor.")
+                </dd>
+
+                <dt class="col-sm-4">Durum</dt>
+                <dd class="col-sm-8">
+
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success">Aktif</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Pasif</span>
+                    }
+
+                </dd>
+
+            </dl>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="text-success fw-bold">
+                        Uzmanlık Alanları
+                    </h5>
+
+                    @if (!Model.VeterinarianSpecialties.Any())
+                    {
+                        <p>Uzmanlık atanmamış.</p>
+                    }
+
+                    <ul class="list-group list-group-flush">
+
+                        @foreach (var item in Model.VeterinarianSpecialties)
+                        {
+                            <li class="list-group-item">
+                                @item.Specialty?.Name
+                            </li>
+                        }
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="text-success fw-bold">
+                        Verebildiği Hizmetler
+                    </h5>
+
+                    @if (!Model.VeterinarianServices.Any())
+                    {
+                        <p>Hizmet atanmamış.</p>
+                    }
+
+                    <ul class="list-group list-group-flush">
+
+                        @foreach (var item in Model.VeterinarianServices)
+                        {
+                            <li class="list-group-item">
+                                @item.Service?.Name
+                            </li>
+                        }
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-success">
+        Veterineri Düzenle
+    </a>
+
+    <a asp-controller="VeterinarianAvailabilities"
+       asp-action="Index"
+       asp-route-veterinarianId="@Model.Id"
+       class="btn btn-outline-success">
+        Müsaitlik Saatlerini Yönet
+    </a>
+
+</div>

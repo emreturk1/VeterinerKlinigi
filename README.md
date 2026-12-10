@@ -102,3 +102,28 @@ Proje aşamalı olarak geliştirilecek ve yapılan çalışmalar düzenli olarak
 - 403 Erişim Reddedildi sayfası oluşturuldu.
 - İstemci ve sunucu tarafı form doğrulama altyapısı eklendi.
 - Giriş, kayıt, çıkış ve yetkisiz erişim testleri yapıldı.
+
+
+### 4. Gün - 10.12.2026
+
+- Klinik bilgileri oluşturma ve güncelleme sistemi geliştirildi.
+- Klinik çalışma saatleri yönetim ekranı oluşturuldu.
+- Haftalık açılış, kapanış ve kapalı gün tanımlamaları eklendi.
+- Hizmet yönetimi için CRUD işlemleri geliştirildi.
+- Hizmet süreleri, ücretleri ve aktiflik durumları tanımlandı.
+- Uzmanlık alanları yönetim sistemi geliştirildi.
+- Veteriner hekim yönetimi için CRUD işlemleri oluşturuldu.
+- ASP.NET Core Identity ile veteriner hesapları oluşturuldu.
+- Veteriner hesaplarına otomatik rol ataması yapıldı.
+- Veterinerlere birden fazla uzmanlık ve hizmet atanması sağlandı.
+- Kullanıcı ve veteriner kayıtlarında transaction kullanıldı.
+- Veteriner müsaitlik saatleri yönetim sistemi oluşturuldu.
+- AvailabilityRules ortak yardımcı sınıfı geliştirildi.
+- Müsaitlik saatlerinin çakışması engellendi.
+- Klinik çalışma saatleri ile veteriner müsaitlik uyumu kontrol edildi.
+- İlişkili kayıtların silinmesine karşı güvenlik kontrolleri eklendi.
+- ViewModel sınıfları oluşturuldu.
+- İstemci ve sunucu tarafı validation işlemleri uygulandı.
+- Admin paneline yönetim ekranlarının bağlantıları eklendi.
+- Örnek klinik, hizmet, uzmanlık ve veteriner kayıtları oluşturuldu.
+- CRUD, veteriner giriş ve yetkilendirme testleri gerçekleştirildi.

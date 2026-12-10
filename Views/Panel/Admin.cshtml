@@ -21,21 +21,42 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <h5>Klinik Yönetimi</h5>
+
                     <p class="text-muted">
-                        Klinik bilgileri ve çalışma saatleri.
-                    </p>
-                </div>
+        Klinik bilgileri ve çalışma saatleri.
+    </p>
+
+    <a asp-controller="Clinics"
+       asp-action="Index"
+       class="btn btn-outline-success">
+        Kliniği Yönet
+    </a>
+    <a asp-controller="ClinicWorkingHours"
+       asp-action="Index"
+       class="btn btn-outline-success mt-2">
+        Çalışma Saatleri
+    </a>
+
+
+</div>
             </div>
         </div>
 
         <div class="col-md-6 col-lg-4">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
-                    <h5>Hizmet Yönetimi</h5>
-                    <p class="text-muted">
-                        Hizmetler, ücretler ve süreler.
-                    </p>
-                </div>
+    <h5>Hizmet Yönetimi</h5>
+
+    <p class="text-muted">
+        Hizmetler, ücretler ve süreler.
+    </p>
+
+    <a asp-controller="Services"
+       asp-action="Index"
+       class="btn btn-outline-success">
+        Hizmetleri Yönet
+    </a>
+</div>
             </div>
         </div>
 
@@ -46,6 +67,16 @@
                     <p class="text-muted">
                         Veterinerler ve uzmanlık alanları.
                     </p>
+                    <a asp-controller="Specialties"
+                        asp-action="Index"
+                       class="btn btn-outline-success">
+                       Uzmanlık Alanlarını Yönet
+                    </a>
+                    <a asp-controller="Veterinarians"
+                        asp-action="Index"
+                      class="btn btn-outline-success mt-2">
+                      Veterinerleri Yönet
+                    </a>
                 </div>
             </div>
         </div>

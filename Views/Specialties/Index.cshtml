@@ -1,0 +1,155 @@
+@model IEnumerable<VeterinerKlinigi.Models.Specialty>
+
+@{
+    ViewData["Title"] = "Uzmanlık Alanları";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h1 class="fw-bold text-success">
+                Uzmanlık Alanları
+            </h1>
+
+            <p class="text-muted">
+                Veteriner hekimlerin uzmanlık alanlarını yönetin.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a asp-controller="Panel"
+               asp-action="Admin"
+               class="btn btn-outline-secondary">
+                Admin Paneline Dön
+            </a>
+
+            <a asp-action="Edit"
+               class="btn btn-success">
+                + Yeni Uzmanlık
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-4">
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+
+                    <h4>Henüz uzmanlık alanı bulunmuyor.</h4>
+
+                    <p class="text-muted">
+                        Yeni uzmanlık ekleyerek başlayabilirsiniz.
+                    </p>
+
+                    <a asp-action="Edit"
+                       class="btn btn-success">
+                        İlk Uzmanlığı Ekle
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Uzmanlık Alanı</th>
+                                <th>Açıklama</th>
+                                <th>Veteriner Sayısı</th>
+                                <th>İşlemler</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    @item.Name
+                                </td>
+
+                                <td>
+                                    @(item.Description ?? "-")
+                                </td>
+
+                                <td>
+
+                                    <span class="badge bg-success">
+
+                                        @item.VeterinarianSpecialties.Count
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-warning">
+                                            Düzenle
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Bu uzmanlığı silmek istediğinizden emin misiniz?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Sil
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
