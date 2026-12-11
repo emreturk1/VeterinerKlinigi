@@ -1,0 +1,300 @@
+@model IEnumerable<VeterinerKlinigi.Models.Pet>
+@using VeterinerKlinigi.Constants
+@using VeterinerKlinigi.Services
+
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+
+    var today =
+        DateOnly.FromDateTime(DateTime.Today);
+
+    bool canManage =
+        User.IsInRole(RoleNames.Admin) ||
+        User.IsInRole(RoleNames.Veteriner);
+
+    string panelAction = User.IsInRole(RoleNames.Admin)
+        ? "Admin"
+        : User.IsInRole(RoleNames.Veteriner)
+            ? "Veteriner"
+            : "Uye";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+
+            <h1 class="fw-bold text-success">
+                Aşı Kayıtları
+            </h1>
+
+            <p class="text-muted">
+                Aşı geçmişini ve yaklaşan dozları takip edin.
+            </p>
+
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a asp-controller="Panel"
+               asp-action="@panelAction"
+               class="btn btn-outline-secondary">
+                Panelime Dön
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-success">
+                Tüm Aşı Kayıtları
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <h4>Görüntülenebilir hayvan bulunmuyor.</h4>
+
+                <p class="text-muted">
+                    Yetkiniz kapsamında hayvan kaydı bulunamadı.
+                </p>
+
+            </div>
+
+        </div>
+    }
+
+    @foreach (var pet in Model)
+    {
+        var records = pet.Vaccinations
+            .OrderByDescending(v => v.VaccinationDate)
+            .ThenByDescending(v => v.Id)
+            .ToList();
+
+        var statuses = records
+            .Select(v => VaccinationService.GetDoseStatus(
+                v, records, today))
+            .ToList();
+
+        int upcoming = statuses.Count(s =>
+            s == "Yaklaşan" || s == "Bugün");
+
+        int overdue = statuses.Count(s =>
+            s == "Gecikmiş");
+
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-header bg-success text-white py-3">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2">
+
+                    <div>
+                        <h4 class="mb-1">@pet.Name</h4>
+                        <small>@pet.Species • @pet.Breed</small>
+                    </div>
+
+                    @if (canManage)
+                    {
+                        <a asp-action="Edit"
+                           asp-route-petId="@pet.Id"
+                           class="btn btn-light">
+                            + Yeni Aşı Kaydı
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+
+                        <div class="border rounded-3 p-3">
+
+                            <small class="text-muted">
+                                Toplam Aşı Kaydı
+                            </small>
+
+                            <h3 class="text-success mb-0">
+                                @records.Count
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="border rounded-3 p-3">
+
+                            <small class="text-muted">
+                                Yaklaşan Aşılar
+                            </small>
+
+                            <h3 class="text-warning mb-0">
+                                @upcoming
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="border rounded-3 p-3">
+
+                            <small class="text-muted">
+                                Geciken Aşılar
+                            </small>
+
+                            <h3 class="text-danger mb-0">
+                                @overdue
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                @if (!records.Any())
+                {
+                    <div class="text-center text-muted py-4">
+                        Bu hayvana ait henüz aşı kaydı bulunmuyor.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>Aşı Adı</th>
+                                    <th>Aşı Tarihi</th>
+                                    <th>Sonraki Doz</th>
+                                    <th>Durum</th>
+                                    <th>Notlar</th>
+
+                                    @if (canManage)
+                                    {
+                                        <th>İşlemler</th>
+                                    }
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var item in records)
+                                {
+                                    var status =
+                                        VaccinationService.GetDoseStatus(
+                                            item, records, today);
+
+                                    var badgeClass = status switch
+                                    {
+                                        "Gecikmiş" => "bg-danger",
+                                        "Bugün" => "bg-warning text-dark",
+                                        "Yaklaşan" => "bg-warning text-dark",
+                                        "Planlandı" => "bg-success",
+                                        _ => "bg-secondary"
+                                    };
+
+                                    <tr>
+
+                                        <td class="fw-semibold">
+                                            @item.VaccineName
+                                        </td>
+
+                                        <td>
+                                            @item.VaccinationDate.ToString("dd.MM.yyyy")
+                                        </td>
+
+                                        <td>
+                                            @(item.NextDoseDate?.ToString("dd.MM.yyyy") ?? "-")
+                                        </td>
+
+                                        <td>
+                                            <span class="badge @badgeClass">
+                                                @status
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            @(item.Notes ?? "-")
+                                        </td>
+
+                                        @if (canManage)
+                                        {
+                                            <td>
+
+                                                <div class="d-flex gap-2">
+
+                                                    <a asp-action="Edit"
+                                                       asp-route-id="@item.Id"
+                                                       asp-route-petId="@pet.Id"
+                                                       class="btn btn-sm btn-outline-warning">
+                                                        Düzenle
+                                                    </a>
+
+                                                    <form asp-action="Delete"
+                                                          asp-route-id="@item.Id"
+                                                          asp-route-petId="@pet.Id"
+                                                          method="post"
+                                                          onsubmit="return confirm('Aşı kaydı silinsin mi?');">
+
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-danger">
+                                                            Sil
+                                                        </button>
+
+                                                    </form>
+
+                                                </div>
+
+                                            </td>
+                                        }
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+    }
+
+</div>

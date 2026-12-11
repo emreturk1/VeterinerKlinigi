@@ -127,3 +127,31 @@ Proje aşamalı olarak geliştirilecek ve yapılan çalışmalar düzenli olarak
 - Admin paneline yönetim ekranlarının bağlantıları eklendi.
 - Örnek klinik, hizmet, uzmanlık ve veteriner kayıtları oluşturuldu.
 - CRUD, veteriner giriş ve yetkilendirme testleri gerçekleştirildi.
+
+### 5. Gün - 11.12.2026
+
+- Evcil hayvan yönetimi için CRUD işlemleri geliştirildi.
+- Evcil hayvanların türü, ırkı, doğum tarihi, kilosu ve cinsiyet bilgileri tutuldu.
+- Doğum tarihinden otomatik yaş hesaplama işlemi eklendi.
+- Kullanıcıya özel evcil hayvan listeleme sistemi geliştirildi.
+- IDOR saldırılarına karşı kayıt sahipliği kontrolleri uygulandı.
+- Evcil hayvan fotoğrafı yükleme sistemi oluşturuldu.
+- SkiaSharp kütüphanesi projeye entegre edildi.
+- Fotoğraf boyutu, uzantısı, içeriği ve çözünürlüğü kontrol edildi.
+- Fotoğrafların yeniden JPEG formatında kodlanması sağlandı.
+- Fotoğraflar wwwroot dışında güvenli bir klasörde saklandı.
+- Fotoğraf önizleme, değiştirme ve kaldırma işlemleri geliştirildi.
+- Fotoğraflara erişim için kullanıcı sahipliği kontrolü uygulandı.
+- Yerel fotoğraf dosyaları Git kapsamı dışında bırakıldı.
+- Aşı kayıtları yönetimi için CRUD işlemleri geliştirildi.
+- VaccinationService ortak servis sınıfı oluşturuldu.
+- Aşı tarihi ve sonraki doz tarihi kontrolleri uygulandı.
+- Yaklaşan, geciken ve geçmiş aşı kayıtlarının hesaplanması sağlandı.
+- Aşı kayıtları için rol bazlı yetkilendirme geliştirildi.
+- Veterinerlerin hasta erişimi randevu ilişkisine bağlandı.
+- Üyelerin yalnızca kendi hayvanlarının aşı geçmişini görüntülemesi sağlandı.
+- İlişkili aşı kaydı bulunan hayvanların silinmesi engellendi.
+- Admin, Üye ve Veteriner paneli bağlantıları güncellendi.
+- İstemci ve sunucu tarafı validation işlemleri uygulandı.
+- Örnek evcil hayvan ve aşı kayıtları oluşturuldu.
+- CRUD, fotoğraf yükleme ve IDOR güvenlik testleri gerçekleştirildi.

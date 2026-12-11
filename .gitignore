@@ -492,3 +492,6 @@ $RECYCLE.BIN/
 .env
 .env.*
 appsettings.Local.json
+
+# Uploaded pet photos and local application data
+/App_Data/

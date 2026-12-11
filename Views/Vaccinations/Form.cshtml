@@ -1,0 +1,201 @@
+@model VeterinerKlinigi.ViewModels.VaccinationFormViewModel
+
+@{
+    bool isEdit = Model.Id.HasValue;
+
+    ViewData["Title"] = isEdit
+        ? "Aşı Kaydını Düzenle"
+        : "Yeni Aşı Kaydı";
+
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+
+            <h1 class="fw-bold text-success">
+                @ViewData["Title"]
+            </h1>
+
+            <p class="text-muted">
+                Evcil Hayvan: @Model.PetName
+            </p>
+
+        </div>
+
+        <a asp-action="Index"
+           asp-route-petId="@Model.PetId"
+           class="btn btn-outline-secondary">
+            Aşı Kayıtlarına Dön
+        </a>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="mb-0">Aşı Bilgileri</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Save"
+                  asp-route-id="@Model.Id"
+                  asp-route-petId="@Model.PetId"
+                  method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+
+                    <label asp-for="VaccineName"
+                           class="form-label"></label>
+
+                    <input asp-for="VaccineName"
+                           class="form-control"
+                           placeholder="Örneğin Kuduz Aşısı" />
+
+                    <span asp-validation-for="VaccineName"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="VaccinationDate"
+                               class="form-label"></label>
+
+                        <input asp-for="VaccinationDate"
+                               asp-format="{0:yyyy-MM-dd}"
+                               type="date"
+                               max="@today"
+                               class="form-control"
+                               required />
+
+                        <span asp-validation-for="VaccinationDate"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="NextDoseDate"
+                               class="form-label"></label>
+
+                        <input asp-for="NextDoseDate"
+                               asp-format="{0:yyyy-MM-dd}"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="NextDoseDate"
+                              class="text-danger"></span>
+
+                        <small class="text-muted">
+                            İsteğe bağlı.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Notes"
+                           class="form-label"></label>
+
+                    <textarea asp-for="Notes"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Aşı hakkında açıklamalar...">
+                    </textarea>
+
+                    <span asp-validation-for="Notes"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="alert alert-info">
+
+                    Aşının yapıldığı tarih gelecekte olamaz.
+                    Bir sonraki doz tarihi, aşı tarihinden
+                    sonra olmalıdır.
+
+                </div>
+
+                <hr />
+
+                <button type="submit"
+                        class="btn btn-success px-4">
+
+                    @(isEdit
+                        ? "Değişiklikleri Kaydet"
+                        : "Aşı Kaydını Oluştur")
+
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-petId="@Model.PetId"
+                   class="btn btn-outline-secondary">
+                    İptal
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const vaccinationDate =
+            document.getElementById("VaccinationDate");
+
+        const nextDoseDate =
+            document.getElementById("NextDoseDate");
+
+        function validateDates() {
+
+            vaccinationDate.setCustomValidity("");
+            nextDoseDate.setCustomValidity("");
+
+            if (vaccinationDate.value &&
+                vaccinationDate.value > vaccinationDate.max) {
+
+                vaccinationDate.setCustomValidity(
+                    "Aşı tarihi gelecekte olamaz."
+                );
+            }
+
+            if (vaccinationDate.value &&
+                nextDoseDate.value &&
+                nextDoseDate.value <= vaccinationDate.value) {
+
+                nextDoseDate.setCustomValidity(
+                    "Sonraki doz tarihi aşı tarihinden sonra olmalıdır."
+                );
+            }
+        }
+
+        vaccinationDate.addEventListener(
+            "input", validateDates);
+
+        nextDoseDate.addEventListener(
+            "input", validateDates);
+
+        validateDates();
+
+    </script>
+}
