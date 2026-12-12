@@ -1,0 +1,627 @@
+@model VeterinerKlinigi.ViewModels.AppointmentFormViewModel
+@using VeterinerKlinigi.Services
+
+@{
+bool isEdit = Model.Id.HasValue;
+
+ViewData["Title"] = isEdit
+    ? "Randevuyu Düzenle"
+    : "Yeni Randevu Oluştur";
+    var today = AppointmentRules.GetClinicNow();
+
+    var minDate = today.ToString("yyyy-MM-dd");
+
+    var maxDate = today
+        .AddDays(AppointmentRules.MaxBookingDays)
+        .ToString("yyyy-MM-dd");
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+
+            <h1 class="fw-bold text-success">
+            @ViewData["Title"]
+            </h1>
+
+            <p class="text-muted">
+                Evcil hayvanınız için uygun randevuyu seçin.
+            </p>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Randevularıma Dön
+        </a>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-success text-white py-3">
+
+            <h5 class="mb-0">Randevu Bilgileri</h5>
+
+        </div>
+
+        <div class="card-body p-4">
+
+                <form asp-action="Save"
+                    asp-route-id="@Model.Id"
+                    method="post"
+                    id="appointmentForm"
+                    data-appointment-id="@Model.Id"
+                    data-veterinarians-url="@Url.Action("GetVeterinarians")"
+                    data-slots-url="@Url.Action("GetAvailableSlots")"
+                    data-selected-vet="@Model.VeterinarianId"
+                    data-selected-time="@(Model.StartTime?.ToString("HH:mm") ?? "")">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+
+                    <label asp-for="PetId"
+                           class="form-label"></label>
+
+                    <select asp-for="PetId"
+                            asp-items="Model.PetOptions"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Evcil hayvan seçiniz
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="PetId"
+                          class="text-danger"></span>
+
+                    @if (!Model.PetOptions.Any())
+                    {
+                        <div class="alert alert-warning mt-2">
+
+                            Randevu almadan önce evcil hayvan
+                            kaydetmeniz gerekmektedir.
+
+                            <a asp-controller="Pets"
+                               asp-action="Edit">
+                                Hayvan Ekle
+                            </a>
+
+                        </div>
+                    }
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="ServiceId"
+                           class="form-label"></label>
+
+                    <select asp-for="ServiceId"
+                            asp-items="Model.ServiceOptions"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Hizmet seçiniz
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="ServiceId"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div id="serviceInfo"
+                     class="row g-3 mb-4 d-none">
+
+                    <div class="col-md-6">
+
+                        <div class="bg-light rounded-3 p-3">
+
+                            <small class="text-muted">
+                                Hizmet Süresi
+                            </small>
+
+                            <h4 id="serviceDuration"
+                                class="text-success mb-0">
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="bg-light rounded-3 p-3">
+
+                            <small class="text-muted">
+                                Hizmet Ücreti
+                            </small>
+
+                            <h4 id="servicePrice"
+                                class="text-success mb-0">
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="VeterinarianId"
+                           class="form-label"></label>
+
+                    <select asp-for="VeterinarianId"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Önce hizmet seçiniz
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="VeterinarianId"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Date"
+                           class="form-label"></label>
+
+                    <input asp-for="Date"
+                           asp-format="{0:yyyy-MM-dd}"
+                           type="date"
+                           min="@minDate"
+                           max="@maxDate"
+                           class="form-control"
+                           required />
+
+                    <span asp-validation-for="Date"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="StartTime"
+                           class="form-label"></label>
+
+                    <select asp-for="StartTime"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Uygun saat seçiniz
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="StartTime"
+                          class="text-danger"></span>
+
+                    <div id="slotMessage"
+                         class="form-text mt-2">
+
+                        Hayvan, hizmet, veteriner ve tarih
+                        seçimlerini tamamlayınız.
+
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="OwnerNote"
+                           class="form-label"></label>
+
+                    <textarea asp-for="OwnerNote"
+                              class="form-control"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Randevu hakkında eklemek istediğiniz bilgiler...">
+                    </textarea>
+
+                    <span asp-validation-for="OwnerNote"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="alert alert-info">
+
+                    @if (isEdit)
+    {
+                <span>
+                    Randevu güncellendiğinde hizmetin güncel
+                    ücreti ve süresi kullanılacaktır.
+                    Randevu Bekliyor durumunda kalacaktır.
+                </span>
+            }
+            else
+            {
+                <span>
+                    Oluşturulan randevular veteriner veya
+                    yönetici tarafından onaylanana kadar
+                    Bekliyor durumunda kalacaktır.
+                </span>
+            }
+
+        </div>
+
+                <hr />
+
+                <button type="submit"
+                    id="submitButton"
+                    class="btn btn-success px-4"
+                    disabled>
+
+                    @(isEdit
+                    ? "Değişiklikleri Kaydet"
+                    : "Randevu Oluştur")
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    İptal
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const form =
+            document.getElementById("appointmentForm");
+
+        const pet =
+            document.getElementById("PetId");
+
+        const service =
+            document.getElementById("ServiceId");
+
+        const veterinarian =
+            document.getElementById("VeterinarianId");
+
+        const date =
+            document.getElementById("Date");
+
+        const startTime =
+            document.getElementById("StartTime");
+
+        const serviceInfo =
+            document.getElementById("serviceInfo");
+
+        const serviceDuration =
+            document.getElementById("serviceDuration");
+
+        const servicePrice =
+            document.getElementById("servicePrice");
+
+        const slotMessage =
+            document.getElementById("slotMessage");
+
+        const submitButton =
+            document.getElementById("submitButton");
+
+        let veterinarianRequest = 0;
+        let slotRequest = 0;
+
+        // Secim kutusunu temizle
+        function resetSelect(select, text) {
+
+            select.replaceChildren(
+                new Option(text, "")
+            );
+        }
+
+        // Kullaniciya mesaj goster
+        function showMessage(message, isError = false) {
+
+            slotMessage.textContent = message;
+
+            slotMessage.className = isError
+                ? "text-danger mt-2"
+                : "form-text mt-2";
+        }
+
+        // Kaydet butonunun durumunu guncelle
+        function updateSubmitButton() {
+
+            submitButton.disabled =
+                !pet.value ||
+                !service.value ||
+                !veterinarian.value ||
+                !date.value ||
+                !startTime.value;
+        }
+
+        // JSON verisini sunucudan getir
+        async function getJson(url, parameters) {
+
+            const requestUrl =
+                new URL(url, window.location.origin);
+
+            for (const key in parameters) {
+
+                requestUrl.searchParams.set(
+                    key,
+                    parameters[key]
+                );
+            }
+
+            const response = await fetch(requestUrl, {
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "İşlem tamamlanamadı."
+                );
+            }
+
+            return data;
+        }
+
+        // Secilen hizmete uygun veterinerleri getir
+        async function loadVeterinarians(
+            selectedVet = "",
+            selectedTime = "") {
+
+            const requestId = ++veterinarianRequest;
+
+            // Eski saat isteklerini gecersiz kil
+            ++slotRequest;
+
+            resetSelect(
+                veterinarian,
+                "Veteriner seçiniz"
+            );
+
+            resetSelect(
+                startTime,
+                "Uygun saat seçiniz"
+            );
+
+            veterinarian.disabled = true;
+            startTime.disabled = true;
+
+            serviceInfo.classList.add("d-none");
+
+            updateSubmitButton();
+
+            if (!service.value) {
+
+                showMessage("Önce hizmet seçiniz.");
+
+                return;
+            }
+
+            showMessage("Veterinerler yükleniyor...");
+
+            try {
+
+                const data = await getJson(
+                    form.dataset.veterinariansUrl,
+                    {
+                        serviceId: service.value
+                    }
+                );
+
+                if (requestId !== veterinarianRequest) {
+
+                    return;
+                }
+
+                serviceDuration.textContent =
+                    data.durationMinutes + " dakika";
+
+                servicePrice.textContent =
+                    Number(data.price)
+                        .toLocaleString("tr-TR", {
+                            style: "currency",
+                            currency: "TRY"
+                        });
+
+                serviceInfo.classList.remove("d-none");
+
+                for (const item of data.veterinarians) {
+
+                    veterinarian.add(
+                        new Option(item.name, item.id)
+                    );
+                }
+
+                if (data.veterinarians.length === 0) {
+
+                    showMessage(
+                        "Bu hizmeti verebilen aktif veteriner bulunamadı.",
+                        true
+                    );
+
+                    return;
+                }
+
+                veterinarian.disabled = false;
+
+                veterinarian.value = selectedVet;
+
+                if (!veterinarian.value) {
+
+                    veterinarian.value = "";
+                }
+
+                await loadSlots(selectedTime);
+
+            }
+            catch (error) {
+
+                if (requestId === veterinarianRequest) {
+
+                    showMessage(error.message, true);
+                }
+            }
+        }
+
+        // Uygun randevu saatlerini getir
+        async function loadSlots(selectedTime = "") {
+
+            const requestId = ++slotRequest;
+
+            resetSelect(
+                startTime,
+                "Uygun saat seçiniz"
+            );
+
+            startTime.disabled = true;
+
+            updateSubmitButton();
+
+            if (!pet.value ||
+                !service.value ||
+                !veterinarian.value ||
+                !date.value) {
+
+                showMessage(
+                    "Hayvan, hizmet, veteriner ve tarih seçiniz."
+                );
+
+                return;
+            }
+
+            if (date.value < date.min ||
+                date.value > date.max) {
+
+                showMessage(
+                    "Geçerli bir randevu tarihi seçiniz.",
+                    true
+                );
+
+                return;
+            }
+
+            showMessage("Uygun saatler hesaplanıyor...");
+
+            try {
+
+                const data = await getJson(
+            form.dataset.slotsUrl,
+            {
+                petId: pet.value,
+                serviceId: service.value,
+                veterinarianId: veterinarian.value,
+                date: date.value,
+                excludeAppointmentId:
+                    form.dataset.appointmentId || ""
+            }
+        );
+
+                if (requestId !== slotRequest) {
+
+                    return;
+                }
+
+                for (const time of data.slots) {
+
+                    startTime.add(
+                        new Option(time, time)
+                    );
+                }
+
+                if (data.slots.length === 0) {
+
+                    showMessage(
+                        "Seçilen tarihte uygun randevu saati bulunamadı.",
+                        true
+                    );
+
+                    return;
+                }
+
+                startTime.disabled = false;
+
+                startTime.value = selectedTime;
+
+                if (!startTime.value) {
+
+                    startTime.value = "";
+                }
+
+                showMessage(
+                    data.slots.length +
+                    " uygun randevu saati bulundu."
+                );
+
+                updateSubmitButton();
+
+            }
+            catch (error) {
+
+                if (requestId === slotRequest) {
+
+                    showMessage(error.message, true);
+                }
+            }
+        }
+
+        // Secimler degistiginde ilgili bilgileri yenile
+        service.addEventListener("change", function () {
+
+            loadVeterinarians();
+        });
+
+        pet.addEventListener("change", function () {
+
+            loadSlots();
+        });
+
+        veterinarian.addEventListener("change", function () {
+
+            loadSlots();
+        });
+
+        date.addEventListener("change", function () {
+
+            loadSlots();
+        });
+
+        startTime.addEventListener(
+            "change",
+            updateSubmitButton
+        );
+
+        // Sayfa acildiginda onceki secimleri geri yukle
+        loadVeterinarians(
+            form.dataset.selectedVet || "",
+            form.dataset.selectedTime || ""
+        );
+
+    </script>
+}

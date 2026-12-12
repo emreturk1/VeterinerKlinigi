@@ -44,6 +44,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<PetPhotoService>();
 builder.Services.AddScoped<VaccinationService>();
+builder.Services.AddScoped<AppointmentService>();
 
 var app = builder.Build();
 

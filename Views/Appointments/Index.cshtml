@@ -1,0 +1,201 @@
+@model IEnumerable<VeterinerKlinigi.Models.Appointment>
+@using VeterinerKlinigi.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h1 class="fw-bold text-success">
+                Randevularım
+            </h1>
+
+            <p class="text-muted">
+                Evcil hayvanlarınızın randevularını takip edin.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a asp-controller="Panel"
+               asp-action="Uye"
+               class="btn btn-outline-secondary">
+                Panelime Dön
+            </a>
+
+            <a asp-action="Create"
+               class="btn btn-success">
+                + Yeni Randevu
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <h4>Henüz randevunuz bulunmuyor.</h4>
+
+                <p class="text-muted">
+                    İlk randevunuzu oluşturarak başlayın.
+                </p>
+
+                <a asp-action="Create"
+                   class="btn btn-success">
+                    Randevu Oluştur
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var item in Model)
+            {
+                var statusText = item.Status switch
+                {
+                    AppointmentStatus.Pending => "Bekliyor",
+                    AppointmentStatus.Approved => "Onaylandı",
+                    AppointmentStatus.Rejected => "Reddedildi",
+                    AppointmentStatus.Completed => "Tamamlandı",
+                    AppointmentStatus.Cancelled => "İptal Edildi",
+                    _ => "Bilinmiyor"
+                };
+
+                var badgeClass = item.Status switch
+                {
+                    AppointmentStatus.Pending =>
+                        "bg-warning text-dark",
+
+                    AppointmentStatus.Approved =>
+                        "bg-success",
+
+                    AppointmentStatus.Rejected =>
+                        "bg-danger",
+
+                    AppointmentStatus.Completed =>
+                        "bg-primary",
+
+                    _ => "bg-secondary"
+                };
+
+                <div class="col-md-6 col-xl-4">
+
+                    <div class="card border-0 shadow-sm
+                                rounded-4 h-100">
+
+                        <div class="card-body p-4">
+
+                            <div class="d-flex
+                                        justify-content-between
+                                        align-items-center gap-2">
+
+                                <h5 class="fw-bold text-success mb-0">
+                                    @item.Service?.Name
+                                </h5>
+
+                                <span class="badge @badgeClass">
+                                    @statusText
+                                </span>
+
+                            </div>
+
+                            <p class="text-muted mt-2">
+                                Randevu No: #@item.Id
+                            </p>
+
+                            <hr />
+
+                            <p>
+                                <strong>Evcil Hayvan:</strong>
+                                @item.Pet?.Name
+                            </p>
+
+                            <p>
+                                <strong>Veteriner:</strong>
+                                @item.Veterinarian?.FullName
+                            </p>
+
+                            <p>
+                                <strong>Tarih:</strong>
+                                @item.StartTime.ToString("dd.MM.yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Saat:</strong>
+                                @item.StartTime.ToString("HH:mm")
+                                -
+                                @item.EndTime.ToString("HH:mm")
+                            </p>
+
+                            <p>
+                                <strong>Süre:</strong>
+                                @item.DurationMinutes dakika
+                            </p>
+
+                            <p>
+                                <strong>Ücret:</strong>
+                                @item.Price.ToString(
+                                    "N2",
+                                    CultureInfo.GetCultureInfo("tr-TR"))
+                                TL
+                            </p>
+
+                            <a asp-action="Details"
+                                asp-route-id="@item.Id"
+                            class="btn btn-outline-success w-100 mt-2">
+                                Randevu Detayları
+                            </a>
+
+                            @if (!string.IsNullOrWhiteSpace(
+                                item.OwnerNote))
+                            {
+                                <hr />
+
+                                <small class="text-muted">
+                                    Randevu Notu
+                                </small>
+
+                                <p class="mb-0">
+                                    @item.OwnerNote
+                                </p>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

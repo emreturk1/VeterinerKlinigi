@@ -155,3 +155,31 @@ Proje aşamalı olarak geliştirilecek ve yapılan çalışmalar düzenli olarak
 - İstemci ve sunucu tarafı validation işlemleri uygulandı.
 - Örnek evcil hayvan ve aşı kayıtları oluşturuldu.
 - CRUD, fotoğraf yükleme ve IDOR güvenlik testleri gerçekleştirildi.
+
+
+### 6. Gün - 12.12.2026
+
+- AppointmentRules ortak yardımcı sınıfı oluşturuldu.
+- AppointmentService ortak servis katmanı geliştirildi.
+- Evcil hayvan, hizmet ve veteriner seçim sistemi oluşturuldu.
+- Hizmete uygun aktif veterinerlerin filtrelenmesi sağlandı.
+- Hizmet süresi ve ücretinin otomatik gösterilmesi sağlandı.
+- JavaScript ve Fetch API ile dinamik veri aktarımı gerçekleştirildi.
+- Otomatik uygun randevu saati hesaplama algoritması geliştirildi.
+- Randevu saatleri 15 dakikalık aralıklarla oluşturuldu.
+- Klinik çalışma saatleri ve veteriner müsaitlikleri kontrol edildi.
+- Hizmet süresine göre randevu çakışmaları engellendi.
+- Aynı hayvanın eş zamanlı randevu alması engellendi.
+- Transaction kullanılarak güvenli randevu kayıt altyapısı oluşturuldu.
+- Randevu oluşturma ve listeleme işlemleri geliştirildi.
+- Randevu detay sayfası oluşturuldu.
+- Randevu güncelleme işlemleri geliştirildi.
+- Randevunun kendisiyle çakışması engellendi.
+- Randevu iptal ve kalıcı silme işlemleri geliştirildi.
+- İptal edilen randevuların saatleri yeniden kullanılabilir hale getirildi.
+- Randevu işlemlerinde kayıt sahipliği kontrolleri uygulandı.
+- Üye paneline randevu yönetimi bağlantısı eklendi.
+- Randevu oluşturma, güncelleme, çakışma, iptal ve silme testleri gerçekleştirildi.
+
+Admin ve veteriner randevu onay ve ret işlemleri ile kalan
+güvenlik kontrolleri 7. gün tamamlanacaktır.
