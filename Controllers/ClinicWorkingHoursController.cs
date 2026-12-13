@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 using VeterinerKlinigi.ViewModels;
 
 namespace VeterinerKlinigi.Controllers;
@@ -147,6 +148,40 @@ public class ClinicWorkingHoursController : Controller
         }
 
         // Calisma saatlerini kaydet veya guncelle
+
+        // Mevcut randevulari klinik saati degisikliklerinden koru
+var protectedAppointments = await AppointmentProtection
+    .GetProtectedAppointments(_context)
+    .AsNoTracking()
+    .Where(a => a.Veterinarian!.ClinicId == clinic.Id)
+    .ToListAsync();
+
+foreach (var appointment in protectedAppointments)
+{
+    var appointmentDate = DateOnly.FromDateTime(
+        appointment.StartTime);
+
+    bool isCovered = input.Days.Any(day =>
+        day.Day == appointmentDate.DayOfWeek &&
+        !day.IsClosed &&
+        appointment.StartTime >=
+            appointmentDate.ToDateTime(day.OpeningTime) &&
+        appointment.EndTime <=
+            appointmentDate.ToDateTime(day.ClosingTime));
+
+    if (!isCovered)
+    {
+        ModelState.AddModelError(
+            string.Empty,
+            $"#{appointment.Id} numaralı randevu " +
+            "yeni klinik çalışma saatlerine uygun değil. " +
+            $"Randevu tarihi: " +
+            $"{appointment.StartTime:dd.MM.yyyy HH:mm}.");
+
+        return View("Index", input);
+    }
+}
+
         foreach (var day in input.Days)
         {
             var workingHour = clinic.WorkingHours

@@ -1,0 +1,353 @@
+@model VeterinerKlinigi.Models.Appointment
+@using VeterinerKlinigi.Models
+@using VeterinerKlinigi.Constants
+@using VeterinerKlinigi.Services
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Randevu İnceleme";
+
+    var now = AppointmentRules.GetClinicNow();
+
+    var statusText = Model.Status switch
+    {
+        AppointmentStatus.Pending => "Bekliyor",
+        AppointmentStatus.Approved => "Onaylandı",
+        AppointmentStatus.Rejected => "Reddedildi",
+        AppointmentStatus.Completed => "Tamamlandı",
+        AppointmentStatus.Cancelled => "İptal Edildi",
+        _ => "Bilinmiyor"
+    };
+
+    var badgeClass = Model.Status switch
+    {
+        AppointmentStatus.Pending => "bg-warning text-dark",
+        AppointmentStatus.Approved => "bg-success",
+        AppointmentStatus.Rejected => "bg-danger",
+        AppointmentStatus.Completed => "bg-primary",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h1 class="fw-bold text-success">
+                Randevu İnceleme
+            </h1>
+
+            <p class="text-muted">
+                Randevu No: #@Model.Id
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Randevu Listesine Dön
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-header bg-success text-white py-3">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <h4 class="mb-0">
+                    @Model.Service?.Name
+                </h4>
+
+                <span class="badge @badgeClass">
+                    @statusText
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <dl class="row">
+
+                <dt class="col-sm-5">Evcil Hayvan</dt>
+                <dd class="col-sm-7">@Model.Pet?.Name</dd>
+
+                <dt class="col-sm-5">Hayvan Türü</dt>
+                <dd class="col-sm-7">@Model.Pet?.Species</dd>
+
+                <dt class="col-sm-5">Hayvanın Irkı</dt>
+                <dd class="col-sm-7">@Model.Pet?.Breed</dd>
+
+                <dt class="col-sm-5">Veteriner Hekim</dt>
+                <dd class="col-sm-7">
+                    @Model.Veterinarian?.FullName
+                </dd>
+
+                <dt class="col-sm-5">Randevu Tarihi</dt>
+                <dd class="col-sm-7">
+                    @Model.StartTime.ToString("dd.MM.yyyy")
+                </dd>
+
+                <dt class="col-sm-5">Başlangıç Saati</dt>
+                <dd class="col-sm-7">
+                    @Model.StartTime.ToString("HH:mm")
+                </dd>
+
+                <dt class="col-sm-5">Bitiş Saati</dt>
+                <dd class="col-sm-7">
+                    @Model.EndTime.ToString("HH:mm")
+                </dd>
+
+                <dt class="col-sm-5">Randevu Süresi</dt>
+                <dd class="col-sm-7">
+                    @Model.DurationMinutes dakika
+                </dd>
+
+                <dt class="col-sm-5">Ücret</dt>
+                <dd class="col-sm-7">
+                    @Model.Price.ToString(
+                        "N2",
+                        CultureInfo.GetCultureInfo("tr-TR"))
+                    TL
+                </dd>
+
+            </dl>
+
+            <hr />
+
+            <h5 class="fw-bold">Hayvan Sahibinin Notu</h5>
+
+            <p>
+                @(Model.OwnerNote ?? "Not belirtilmemiş.")
+            </p>
+
+            @if (Model.Status == AppointmentStatus.Rejected)
+            {
+                <div class="alert alert-danger">
+
+                    <h6 class="fw-bold">Reddedilme Nedeni</h6>
+
+                    <p class="mb-0">
+                        @Model.RejectionReason
+                    </p>
+
+                </div>
+            }
+
+            @if (Model.Status == AppointmentStatus.Completed)
+            {
+                <div class="alert alert-info">
+
+                    <h6 class="fw-bold">Muayene Notu</h6>
+
+                    <p class="mb-0">
+                        @(Model.ExaminationNote ??
+                            "Muayene notu bulunmuyor.")
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    @if (User.IsInRole(RoleNames.Veteriner))
+{
+    if (AppointmentService.CanComplete(Model, now) ||
+        AppointmentService.CanEditExamination(Model))
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-header bg-success text-white py-3">
+
+                <h5 class="mb-0">
+                    Muayene Kaydı
+                </h5>
+
+            </div>
+
+            <div class="card-body p-4">
+
+                <p class="text-muted">
+                    Hastanın muayene sonucunu ve sağlık
+                    durumuna ilişkin açıklamaları giriniz.
+                </p>
+
+                <form asp-action="SaveExamination"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('Muayene kaydı kaydedilsin mi?');">
+
+                    <div class="mb-3">
+
+                        <label for="examinationNote"
+                               class="form-label fw-semibold">
+                            Muayene Notu
+                        </label>
+
+                        <textarea name="examinationNote"
+                                  id="examinationNote"
+                                  class="form-control"
+                                  rows="6"
+                                  maxlength="500"
+                                  placeholder="Muayene bulguları ve açıklamalar..."
+                                  required>@Model.ExaminationNote</textarea>
+
+                        <div class="form-text">
+                            En fazla 500 karakter girebilirsiniz.
+                        </div>
+
+                    </div>
+
+                    @if (Model.Status == AppointmentStatus.Approved)
+                    {
+                        <div class="alert alert-info">
+
+                            Muayene notu kaydedildiğinde
+                            randevu Tamamlandı durumuna
+                            getirilecektir.
+
+                        </div>
+                    }
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        @(Model.Status == AppointmentStatus.Completed
+                            ? "Muayene Notunu Güncelle"
+                            : "Muayeneyi Tamamla")
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    }
+    else if (Model.Status == AppointmentStatus.Approved)
+    {
+        <div class="alert alert-warning mb-4">
+
+            Muayene kaydı oluşturabilmek için
+            randevunun başlangıç saatinin gelmesi
+            gerekmektedir.
+
+        </div>
+    }
+}
+
+    @if (Model.Status == AppointmentStatus.Pending)
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+
+            <div class="card-header bg-light py-3">
+                <h5 class="mb-0 fw-bold">
+                    Randevu Kararı
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                @if (Model.StartTime > now)
+                {
+                    <h5 class="text-success">
+                        Randevuyu Onayla
+                    </h5>
+
+                    <p class="text-muted">
+                        Randevu uygun bulunuyorsa onaylayınız.
+                    </p>
+
+                    <form asp-action="Approve"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          onsubmit="return confirm('Randevuyu onaylamak istiyor musunuz?');">
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Randevuyu Onayla
+                        </button>
+
+                    </form>
+
+                    <hr class="my-4" />
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        Başlangıç saati geçmiş randevular
+                        onaylanamaz.
+                    </div>
+                }
+
+                <h5 class="text-danger">
+                    Randevuyu Reddet
+                </h5>
+
+                <p class="text-muted">
+                    Randevuyu reddediyorsanız nedenini belirtiniz.
+                </p>
+
+                <form asp-action="Reject"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('Randevuyu reddetmek istiyor musunuz?');">
+
+                    <div class="mb-3">
+
+                        <label for="rejectionReason"
+                               class="form-label">
+                            Reddedilme Nedeni
+                        </label>
+
+                        <textarea name="rejectionReason"
+                                  id="rejectionReason"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Randevunun reddedilme nedenini yazınız..."
+                                  required></textarea>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Randevuyu Reddet
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Bu randevu artık bekleme durumunda değildir.
+            Yeniden onaylanamaz veya reddedilemez.
+        </div>
+    }
+
+</div>

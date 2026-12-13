@@ -1,0 +1,202 @@
+@model IEnumerable<VeterinerKlinigi.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Muayene Geçmişim";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+
+            <h1 class="fw-bold text-success">
+                Muayene Geçmişim
+            </h1>
+
+            <p class="text-muted">
+                Evcil hayvanlarınızın tamamlanan
+                muayenelerini ve veteriner notlarını görüntüleyin.
+            </p>
+
+        </div>
+
+        <a asp-controller="Panel"
+           asp-action="Uye"
+           class="btn btn-outline-secondary">
+            Panelime Dön
+        </a>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <form asp-action="ExaminationHistory"
+                  method="get">
+
+                <div class="row align-items-end g-3">
+
+                    <div class="col-md-8">
+
+                        <label for="petId"
+                               class="form-label">
+                            Evcil Hayvana Göre Filtrele
+                        </label>
+
+                        <select id="petId"
+                                name="petId"
+                                asp-items="ViewBag.Pets"
+                                class="form-select">
+
+                            <option value="">
+                                Tüm Evcil Hayvanlar
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Filtrele
+                        </button>
+
+                        <a asp-action="ExaminationHistory"
+                           class="btn btn-outline-secondary">
+                            Temizle
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+
+            <div class="card-body text-center py-5">
+
+                <div class="display-3 mb-3">
+                    📋
+                </div>
+
+                <h4>Muayene kaydı bulunamadı.</h4>
+
+                <p class="text-muted">
+                    Seçilen hayvana ait tamamlanmış
+                    muayene kaydı bulunmuyor.
+                </p>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-success">
+                    Randevularımı Görüntüle
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-3">
+            Toplam @Model.Count() muayene kaydı bulundu.
+        </p>
+
+        @foreach (var item in Model)
+        {
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+                <div class="card-header bg-success text-white py-3">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center flex-wrap gap-2">
+
+                        <div>
+
+                            <h5 class="mb-1">
+                                @item.Pet?.Name
+                            </h5>
+
+                            <small>
+                                @item.Pet?.Species • @item.Pet?.Breed
+                            </small>
+
+                        </div>
+
+                        <span class="badge bg-light text-success">
+                            Tamamlandı
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+
+                            <p>
+                                <strong>Hizmet:</strong>
+                                @item.Service?.Name
+                            </p>
+
+                            <p>
+                                <strong>Veteriner Hekim:</strong>
+                                @item.Veterinarian?.FullName
+                            </p>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <p>
+                                <strong>Muayene Tarihi:</strong>
+                                @item.StartTime.ToString("dd.MM.yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Randevu Saati:</strong>
+                                @item.StartTime.ToString("HH:mm")
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <h5 class="fw-bold text-success">
+                        Veteriner Muayene Notu
+                    </h5>
+
+                    <div class="bg-light rounded-3 p-3 mb-3"
+                         style="white-space: pre-wrap; overflow-wrap: anywhere;">@(item.ExaminationNote ?? "Muayene notu belirtilmemiş.")</div>
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id"
+                       class="btn btn-outline-success">
+
+                        Randevu Detayları
+
+                    </a>
+
+                </div>
+
+            </div>
+        }
+    }
+
+</div>

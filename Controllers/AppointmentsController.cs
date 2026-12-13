@@ -98,6 +98,61 @@ public class AppointmentsController : Controller
         return View(appointments);
     }
 
+    // Uyenin tamamlanmis muayenelerini getir
+[HttpGet]
+public async Task<IActionResult> ExaminationHistory(
+    int? petId)
+{
+    var userId = _userManager.GetUserId(User);
+
+    if (userId == null)
+    {
+        return Forbid();
+    }
+
+    var pets = await _context.Pets
+        .AsNoTracking()
+        .Where(p => p.OwnerId == userId)
+        .OrderBy(p => p.Name)
+        .ToListAsync();
+
+    // Secilen hayvanin kullaniciya ait oldugunu kontrol et
+    if (petId.HasValue &&
+        !pets.Any(p => p.Id == petId.Value))
+    {
+        return NotFound();
+    }
+
+    var query = OwnedAppointments()
+        .AsNoTracking()
+        .Where(a =>
+            a.Status == AppointmentStatus.Completed);
+
+    // Hayvana gore filtreleme
+    if (petId.HasValue)
+    {
+        query = query.Where(a =>
+            a.PetId == petId.Value);
+    }
+
+    var examinations = await query
+        .Include(a => a.Pet)
+        .Include(a => a.Service)
+        .Include(a => a.Veterinarian)
+        .OrderByDescending(a => a.StartTime)
+        .ToListAsync();
+
+    ViewBag.Pets = new SelectList(
+        pets,
+        "Id",
+        "Name",
+        petId);
+
+    ViewBag.SelectedPetId = petId;
+
+    return View(examinations);
+}
+
     // Yeni randevu formunu ac
     [HttpGet]
     public async Task<IActionResult> Create()

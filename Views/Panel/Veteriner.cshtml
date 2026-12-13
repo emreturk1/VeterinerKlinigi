@@ -1,67 +1,290 @@
+@model VeterinerKlinigi.ViewModels.VeterinarianDashboardViewModel
+@using VeterinerKlinigi.Models
+@using VeterinerKlinigi.Services
+
 @{
     ViewData["Title"] = "Veteriner Paneli";
 }
 
-<div class="container py-5">
+<div class="container py-4">
 
-    <div class="mb-4">
-        <h1 class="fw-bold text-success">
-            Veteriner Paneli
-        </h1>
-        <p class="text-muted">
-            Hoş geldiniz, @User.Identity?.Name
-        </p>
-    </div>
+    <h1 class="fw-bold text-success">
+        Veteriner Paneli
+    </h1>
 
-    <div class="alert alert-success">
-        Veteriner hesabınızla başarıyla giriş yaptınız.
-    </div>
+    <p class="text-muted mb-4">
+        Hoş geldiniz, @User.Identity?.Name
+    </p>
 
-    <div class="row g-4">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-5">
 
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body">
-                    <h5>Randevularım</h5>
-                    <p class="text-muted">
-                        Size ait randevuları görüntüleyin.
-                    </p>
+                    <small class="text-muted">Toplam Hasta</small>
+
+                    <h2 class="fw-bold text-success mt-2">
+                        @Model.TotalPatients
+                    </h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body">
-                    <h5>Muayene Kayıtları</h5>
-                    <p class="text-muted">
-                        Hasta muayenelerini ve sağlık notlarını yönetin.
-                    </p>
+                    <small class="text-muted">Bugünkü Randevu</small>
+
+                    <h2 class="fw-bold text-primary mt-2">
+                        @Model.TodayAppointmentsCount
+                    </h2>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body">
-                    <h5>Aşı Kayıtları</h5>
-                    <p class="text-muted">
-                        Yetkili olduğunuz hastaların aşılarını takip edin.
-                    </p>
+                    <small class="text-muted">Bekleyen Randevu</small>
+
+                    <h2 class="fw-bold text-warning mt-2">
+                        @Model.PendingAppointments
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Onaylanan Randevu</small>
+
+                    <h2 class="fw-bold text-success mt-2">
+                        @Model.ApprovedAppointments
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Tamamlanan Randevu</small>
+
+                    <h2 class="fw-bold text-primary mt-2">
+                        @Model.CompletedAppointments
+                    </h2>
                 </div>
             </div>
         </div>
 
     </div>
-</div>
-<div class="container pb-4">
 
-    <a asp-controller="Vaccinations"
-       asp-action="Index"
-       class="btn btn-outline-success">
+    <h4 class="fw-bold mb-3">
+        Yönetim İşlemleri
+    </h4>
 
-        Hastalarımın Aşı Kayıtları
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4 mb-5">
 
-    </a>
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="fw-bold">Randevularım</h5>
+
+                    <p class="text-muted">
+                        Size ait randevuları görüntüleyin
+                        ve yönetin.
+                    </p>
+
+                    <a asp-controller="AppointmentManagement"
+                       asp-action="Index"
+                       class="btn btn-outline-success mt-auto">
+                        Randevularımı Yönet
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="fw-bold">Hastalarım</h5>
+
+                    <p class="text-muted">
+                        Hastalarınızın bilgilerini ve
+                        sağlık geçmişlerini görüntüleyin.
+                    </p>
+
+                    <a asp-controller="Patients"
+                       asp-action="Index"
+                       class="btn btn-outline-success mt-auto">
+                        Hastalarımı Görüntüle
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="fw-bold">Muayene Kayıtları</h5>
+
+                    <p class="text-muted">
+                        Tamamlanan randevularınızı ve
+                        muayene geçmişinizi görüntüleyin.
+                    </p>
+
+                    <a asp-controller="AppointmentManagement"
+                       asp-action="Index"
+                       asp-route-status="Completed"
+                       class="btn btn-outline-success mt-auto">
+                        Tamamlanan Randevular
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="fw-bold">Aşı Kayıtları</h5>
+
+                    <p class="text-muted">
+                        Yetkili olduğunuz hastaların
+                        aşı kayıtlarını takip edin.
+                    </p>
+
+                    <a asp-controller="Vaccinations"
+                       asp-action="Index"
+                       class="btn btn-outline-success mt-auto">
+                        Aşı Kayıtlarını Yönet
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-success text-white py-3">
+
+            <h5 class="mb-0">
+                Bugünkü Randevular
+                - @AppointmentRules.GetClinicNow().ToString("dd.MM.yyyy")
+            </h5>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            @if (!Model.TodayAppointments.Any())
+            {
+                <div class="text-center py-4">
+
+                    <h5>Bugün için randevunuz bulunmuyor.</h5>
+
+                    <p class="text-muted">
+                        Diğer günlerdeki randevularınızı
+                        randevu yönetimi ekranından inceleyebilirsiniz.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hasta</th>
+                                <th>Hizmet</th>
+                                <th>Saat</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.TodayAppointments)
+                            {
+                                var statusText = item.Status switch
+                                {
+                                    AppointmentStatus.Pending => "Bekliyor",
+                                    AppointmentStatus.Approved => "Onaylandı",
+                                    AppointmentStatus.Rejected => "Reddedildi",
+                                    AppointmentStatus.Completed => "Tamamlandı",
+                                    AppointmentStatus.Cancelled => "İptal Edildi",
+                                    _ => "Bilinmiyor"
+                                };
+
+                                var badgeClass = item.Status switch
+                                {
+                                    AppointmentStatus.Pending =>
+                                        "bg-warning text-dark",
+
+                                    AppointmentStatus.Approved =>
+                                        "bg-success",
+
+                                    AppointmentStatus.Rejected =>
+                                        "bg-danger",
+
+                                    AppointmentStatus.Completed =>
+                                        "bg-primary",
+
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+
+                                    <td>@item.Pet?.Name</td>
+
+                                    <td>@item.Service?.Name</td>
+
+                                    <td>
+                                        @item.StartTime.ToString("HH:mm")
+                                        -
+                                        @item.EndTime.ToString("HH:mm")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge @badgeClass">
+                                            @statusText
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="AppointmentManagement"
+                                           asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-success">
+                                            İncele
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
 
 </div>

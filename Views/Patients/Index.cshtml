@@ -1,0 +1,179 @@
+@model IEnumerable<VeterinerKlinigi.Models.Pet>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Hastalarım";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+
+            <h1 class="fw-bold text-success">
+                Hastalarım
+            </h1>
+
+            <p class="text-muted">
+                Takibinizde bulunan evcil hayvanları görüntüleyin.
+            </p>
+
+        </div>
+
+        <a asp-controller="Panel"
+           asp-action="Veteriner"
+           class="btn btn-outline-secondary">
+            Panelime Dön
+        </a>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body">
+
+            <form asp-action="Index"
+                  method="get"
+                  class="d-flex gap-2 flex-wrap">
+
+                <input type="text"
+                       name="search"
+                       value="@ViewData["Search"]"
+                       class="form-control"
+                       style="max-width: 500px;"
+                       placeholder="Hayvan adı, türü veya ırkı..." />
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Ara
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Temizle
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <h4>Hasta bulunamadı.</h4>
+
+                <p class="text-muted">
+                    Aramanıza veya yetkinize uygun
+                    hasta kaydı bulunmuyor.
+                </p>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-xl-4">
+
+                    <div class="card border-0 shadow-sm
+                                rounded-4 h-100 overflow-hidden">
+
+                        <div class="bg-light text-center py-4">
+
+                            <span class="display-3">
+
+                                @(item.Species switch
+                                {
+                                    "Kedi" => "🐱",
+                                    "Köpek" => "🐶",
+                                    "Kuş" => "🐦",
+                                    "Tavşan" => "🐰",
+                                    "Hamster" => "🐹",
+                                    "Sürüngen" => "🦎",
+                                    _ => "🐾"
+                                })
+
+                            </span>
+
+                        </div>
+
+                        <div class="card-body p-4">
+
+                            <h4 class="fw-bold text-success">
+                                @item.Name
+                            </h4>
+
+                            <p class="text-muted">
+                                @item.Species • @item.Breed
+                            </p>
+
+                            <hr />
+
+                            <p>
+                                <strong>Hasta No:</strong>
+                                #@item.Id
+                            </p>
+
+                            <p>
+                                <strong>Doğum Tarihi:</strong>
+                                @item.BirthDate.ToString("dd.MM.yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Kilo:</strong>
+
+                                @item.Weight.ToString(
+                                    "0.##",
+                                    CultureInfo.GetCultureInfo("tr-TR"))
+
+                                kg
+                            </p>
+
+                            <p>
+                                <strong>Cinsiyet:</strong>
+                                @(item.Gender ?? "Bilinmiyor")
+                            </p>
+
+                        </div>
+
+                        <div class="card-footer bg-white border-0 p-3">
+
+                            <div class="d-flex gap-2 flex-wrap">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-outline-success">
+                                    Hasta Detayları
+                                </a>
+
+                                <a asp-controller="Vaccinations"
+                                   asp-action="Index"
+                                   asp-route-petId="@item.Id"
+                                   class="btn btn-outline-primary">
+                                    Aşı Kayıtları
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

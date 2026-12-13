@@ -221,6 +221,49 @@ public class VeterinarianAvailabilitiesController : Controller
             return View("Form", input);
         }
 
+        // Degisiklik sonrasinda olusacak musaitlikleri hazirla
+var proposedAvailabilities = veterinarian.Availabilities
+    .Where(a => a.Id != editId)
+    .ToList();
+
+proposedAvailabilities.Add(
+    new VeterinarianAvailability
+    {
+        VeterinarianId = veterinarianId,
+        DayOfWeek = day,
+        StartTime = start,
+        EndTime = end,
+        IsActive = input.IsActive
+    });
+
+// Korunmasi gereken randevulari getir
+var protectedAppointments =
+    await AppointmentProtection
+        .GetProtectedAppointments(_context)
+        .AsNoTracking()
+        .Where(a => a.VeterinarianId == veterinarianId)
+        .ToListAsync();
+
+// Yeni musaitliklerin mevcut randevulara etkisini kontrol et
+var affectedAppointment = protectedAppointments
+    .FirstOrDefault(a =>
+        !AppointmentProtection.IsCoveredByAvailability(
+            a,
+            proposedAvailabilities));
+
+if (affectedAppointment != null)
+{
+    ModelState.AddModelError(
+        string.Empty,
+        $"Bu değişiklik #{affectedAppointment.Id} numaralı " +
+        $"randevuyu etkiliyor. " +
+        $"Randevu tarihi: " +
+        $"{affectedAppointment.StartTime:dd.MM.yyyy HH:mm}. " +
+        "Müsaitlik değiştirilemez.");
+
+    return View("Form", input);
+}
+
         bool isNew = availability == null;
 
         if (availability == null)
@@ -262,48 +305,84 @@ public class VeterinarianAvailabilitiesController : Controller
     }
 
     // Musaitlik kaydini sil
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(
-        [FromRoute] int id,
-        [FromQuery] int veterinarianId)
+    // Musaitlik kaydini sil
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Delete(
+    [FromRoute] int id,
+    [FromQuery] int veterinarianId)
+{
+    await using var transaction =
+        await _context.Database.BeginTransactionAsync();
+
+    var veterinarian =
+        await GetVeterinarianAsync(veterinarianId);
+
+    if (veterinarian == null)
     {
-        var veterinarian =
-            await GetVeterinarianAsync(veterinarianId);
+        return NotFound();
+    }
 
-        if (veterinarian == null)
-        {
-            return NotFound();
-        }
+    var availability =
+        await _context.VeterinarianAvailabilities
+            .FirstOrDefaultAsync(x =>
+                x.Id == id &&
+                x.VeterinarianId == veterinarianId);
 
-        var availability =
-            await _context.VeterinarianAvailabilities
-                .FirstOrDefaultAsync(x =>
-                    x.Id == id &&
-                    x.VeterinarianId == veterinarianId);
+    if (availability == null)
+    {
+        return NotFound();
+    }
 
-        if (availability == null)
-        {
-            return NotFound();
-        }
+    // Silinecek kayit haric kalan musaitlikleri getir
+    var remainingAvailabilities = veterinarian.Availabilities
+        .Where(a => a.Id != id)
+        .ToList();
 
-        _context.VeterinarianAvailabilities.Remove(availability);
+    // Mevcut randevulari kontrol et
+    var protectedAppointments =
+        await AppointmentProtection
+            .GetProtectedAppointments(_context)
+            .AsNoTracking()
+            .Where(a => a.VeterinarianId == veterinarianId)
+            .ToListAsync();
 
-        try
-        {
-            await _context.SaveChangesAsync();
+    var affectedAppointment = protectedAppointments
+        .FirstOrDefault(a =>
+            !AppointmentProtection.IsCoveredByAvailability(
+                a,
+                remainingAvailabilities));
 
-            TempData["SuccessMessage"] =
-                "Müsaitlik başarıyla silindi.";
-        }
-        catch (DbUpdateException)
-        {
-            TempData["ErrorMessage"] =
-                "Müsaitlik silinemedi.";
-        }
+    if (affectedAppointment != null)
+    {
+        TempData["ErrorMessage"] =
+            $"Bu müsaitlik silinirse " +
+            $"#{affectedAppointment.Id} numaralı " +
+            "randevu etkilenir. Silme işlemi engellendi.";
 
         return RedirectToAction(
             nameof(Index),
             new { veterinarianId });
     }
+
+    _context.VeterinarianAvailabilities.Remove(availability);
+
+    try
+    {
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        TempData["SuccessMessage"] =
+            "Müsaitlik başarıyla silindi.";
+    }
+    catch (DbUpdateException)
+    {
+        TempData["ErrorMessage"] =
+            "Müsaitlik silinemedi.";
+    }
+
+    return RedirectToAction(
+        nameof(Index),
+        new { veterinarianId });
+}
 }

@@ -534,7 +534,363 @@ public async Task<(int? AppointmentId, string? Error)>
             "Lütfen tekrar deneyiniz.");
     }
 }
+    // Admin veya veterinerin yonetebilecegi randevular
+public IQueryable<Appointment> GetManagedAppointments(
+    ClaimsPrincipal user)
+{
+    var userId = _userManager.GetUserId(user);
 
+    if (user.Identity?.IsAuthenticated != true ||
+        userId == null)
+    {
+        return _context.Appointments.Where(a => false);
+    }
+
+    // Admin butun randevulari gorebilir
+    if (user.IsInRole(RoleNames.Admin))
+    {
+        return _context.Appointments;
+    }
+
+    // Veteriner sadece kendi randevularini gorebilir
+    if (user.IsInRole(RoleNames.Veteriner))
+    {
+        return _context.Appointments.Where(a =>
+            _context.Veterinarians.Any(v =>
+                v.Id == a.VeterinarianId &&
+                v.UserId == userId &&
+                v.IsActive));
+    }
+
+    return _context.Appointments.Where(a => false);
+}
+
+// Randevu onaylanmadan once uygunlugunu kontrol et
+private async Task<string?> ValidateApprovalAsync(
+    Appointment appointment)
+{
+    var now = AppointmentRules.GetClinicNow();
+
+    if (appointment.StartTime <= now)
+    {
+        return "Başlangıç saati geçmiş randevular onaylanamaz.";
+    }
+
+    var service = await _context.Services
+        .AsNoTracking()
+        .FirstOrDefaultAsync(s =>
+            s.Id == appointment.ServiceId &&
+            s.IsActive);
+
+    var veterinarian = await _context.Veterinarians
+        .AsNoTracking()
+        .FirstOrDefaultAsync(v =>
+            v.Id == appointment.VeterinarianId &&
+            v.IsActive);
+
+    if (service == null ||
+        veterinarian == null ||
+        service.ClinicId != veterinarian.ClinicId)
+    {
+        return "Hizmet veya veteriner artık uygun değil.";
+    }
+
+    bool providesService =
+        await _context.VeterinarianServices
+            .AnyAsync(v =>
+                v.VeterinarianId == veterinarian.Id &&
+                v.ServiceId == service.Id);
+
+    if (!providesService)
+    {
+        return "Veteriner artık bu hizmeti vermemektedir.";
+    }
+
+    var date = DateOnly.FromDateTime(
+        appointment.StartTime);
+
+    var workingHour = await _context.ClinicWorkingHours
+        .AsNoTracking()
+        .FirstOrDefaultAsync(w =>
+            w.ClinicId == service.ClinicId &&
+            w.DayOfWeek == date.DayOfWeek);
+
+    if (workingHour == null || workingHour.IsClosed)
+    {
+        return "Klinik randevu tarihinde kapalıdır.";
+    }
+
+    var clinicStart = date.ToDateTime(
+        workingHour.OpeningTime);
+
+    var clinicEnd = date.ToDateTime(
+        workingHour.ClosingTime);
+
+    if (appointment.StartTime < clinicStart ||
+        appointment.EndTime > clinicEnd ||
+        appointment.EndTime <= appointment.StartTime)
+    {
+        return "Randevu klinik çalışma saatlerine uygun değil.";
+    }
+
+    // Veterinerin mevcut musaitliklerini kontrol et
+    var availabilities =
+        await _context.VeterinarianAvailabilities
+            .AsNoTracking()
+            .Where(v =>
+                v.VeterinarianId == veterinarian.Id &&
+                v.DayOfWeek == date.DayOfWeek &&
+                v.IsActive)
+            .ToListAsync();
+
+    var coveredUntil = appointment.StartTime;
+
+    foreach (var availability in availabilities
+        .OrderBy(v => v.StartTime))
+    {
+        var start = date.ToDateTime(
+            availability.StartTime);
+
+        var end = date.ToDateTime(
+            availability.EndTime);
+
+        if (start <= coveredUntil &&
+            end > coveredUntil)
+        {
+            coveredUntil = end;
+        }
+
+        if (coveredUntil >= appointment.EndTime)
+        {
+            break;
+        }
+    }
+
+    if (coveredUntil < appointment.EndTime)
+    {
+        return "Veteriner randevu saatinde artık müsait değil.";
+    }
+
+    // Diger randevularla cakisma kontrolu
+    bool hasOverlap = await _context.Appointments
+        .AnyAsync(a =>
+            a.Id != appointment.Id &&
+            (a.VeterinarianId == appointment.VeterinarianId ||
+             a.PetId == appointment.PetId) &&
+            (a.Status == AppointmentStatus.Pending ||
+             a.Status == AppointmentStatus.Approved ||
+             a.Status == AppointmentStatus.Completed) &&
+            a.StartTime < appointment.EndTime &&
+            a.EndTime > appointment.StartTime);
+
+    if (hasOverlap)
+    {
+        return "Randevu başka bir randevu ile çakışıyor.";
+    }
+
+    return null;
+}
+
+// Randevuyu onayla veya reddet
+public async Task<(bool Found, string? Error)>
+    DecideAsync(
+        ClaimsPrincipal user,
+        int appointmentId,
+        bool approve,
+        string? rejectionReason = null)
+{
+    try
+    {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        var appointment = await GetManagedAppointments(user)
+            .FirstOrDefaultAsync(a =>
+                a.Id == appointmentId);
+
+        if (appointment == null)
+        {
+            return (false, "Randevu bulunamadı.");
+        }
+
+        // Sadece bekleyen randevular icin karar verilebilir
+        if (appointment.Status != AppointmentStatus.Pending)
+        {
+            return (true,
+                "Yalnızca bekleyen randevular " +
+                "onaylanabilir veya reddedilebilir.");
+        }
+
+        if (approve)
+        {
+            var approvalError =
+                await ValidateApprovalAsync(appointment);
+
+            if (approvalError != null)
+            {
+                return (true, approvalError);
+            }
+
+            if (appointment.StartTime <=
+                AppointmentRules.GetClinicNow())
+            {
+                return (true,
+                    "Randevunun başlangıç saati geçmiş.");
+            }
+
+            appointment.Status =
+                AppointmentStatus.Approved;
+
+            appointment.RejectionReason = null;
+        }
+        else
+        {
+            rejectionReason = rejectionReason?.Trim();
+
+            if (string.IsNullOrWhiteSpace(rejectionReason))
+            {
+                return (true,
+                    "Randevuyu reddetmek için neden belirtiniz.");
+            }
+
+            if (rejectionReason.Length > 500)
+            {
+                return (true,
+                    "Ret nedeni en fazla 500 karakter olabilir.");
+            }
+
+            appointment.Status =
+                AppointmentStatus.Rejected;
+
+            appointment.RejectionReason =
+                rejectionReason;
+        }
+
+        await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        return (true, null);
+    }
+    catch (DbUpdateException)
+    {
+        return (true,
+            "Randevu durumu güncellenemedi.");
+    }
+    catch (Microsoft.Data.Sqlite.SqliteException ex)
+        when (ex.SqliteErrorCode == 5 ||
+              ex.SqliteErrorCode == 6)
+    {
+        return (true,
+            "Sistem şu anda başka bir işlem yapıyor. " +
+            "Lütfen tekrar deneyiniz.");
+    }
+}
+
+// Muayene notu eklenebilir mi?
+public static bool CanComplete(
+    Appointment appointment,
+    DateTime now)
+{
+    return appointment.Status == AppointmentStatus.Approved &&
+           appointment.StartTime <= now;
+}
+
+// Muayene notu duzenlenebilir mi?
+public static bool CanEditExamination(
+    Appointment appointment)
+{
+    return appointment.Status == AppointmentStatus.Completed;
+}
+
+// Muayene notunu kaydet veya guncelle
+public async Task<(bool Found, string? Error)>
+    SaveExaminationAsync(
+        ClaimsPrincipal user,
+        int appointmentId,
+        string? examinationNote)
+{
+    var userId = _userManager.GetUserId(user);
+
+    // Sadece veterinerler muayene notu yazabilir
+    if (user.Identity?.IsAuthenticated != true ||
+        userId == null ||
+        !user.IsInRole(RoleNames.Veteriner))
+    {
+        return (false, "Bu işlem için yetkiniz bulunmuyor.");
+    }
+
+    try
+    {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        // Veterinerin kendi randevusunu getir
+        var appointment = await _context.Appointments
+            .FirstOrDefaultAsync(a =>
+                a.Id == appointmentId &&
+                _context.Veterinarians.Any(v =>
+                    v.Id == a.VeterinarianId &&
+                    v.UserId == userId &&
+                    v.IsActive));
+
+        if (appointment == null)
+        {
+            return (false, "Randevu bulunamadı.");
+        }
+
+        var now = AppointmentRules.GetClinicNow();
+
+        // Randevunun muayeneye uygunlugunu kontrol et
+        if (!CanComplete(appointment, now) &&
+            !CanEditExamination(appointment))
+        {
+            return (true,
+                "Bu randevu için muayene kaydı oluşturulamaz.");
+        }
+
+        examinationNote = examinationNote?.Trim();
+
+        // Bos muayene notunu engelle
+        if (string.IsNullOrWhiteSpace(examinationNote))
+        {
+            return (true,
+                "Muayene notu boş bırakılamaz.");
+        }
+
+        // Karakter siniri kontrolu
+        if (examinationNote.Length > 500)
+        {
+            return (true,
+                "Muayene notu en fazla 500 karakter olabilir.");
+        }
+
+        // Muayene notunu kaydet
+        appointment.ExaminationNote = examinationNote;
+
+        // Randevuyu tamamlandi durumuna getir
+        appointment.Status = AppointmentStatus.Completed;
+
+        await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        return (true, null);
+    }
+    catch (DbUpdateException)
+    {
+        return (true,
+            "Muayene kaydı kaydedilemedi.");
+    }
+    catch (Microsoft.Data.Sqlite.SqliteException ex)
+        when (ex.SqliteErrorCode == 5 ||
+              ex.SqliteErrorCode == 6)
+    {
+        return (true,
+            "Sistem şu anda başka bir işlem yapıyor. " +
+            "Lütfen tekrar deneyiniz.");
+    }
+}
     private static AppointmentSlotResult Error(
         string message)
     {

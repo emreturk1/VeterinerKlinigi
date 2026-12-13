@@ -7,6 +7,7 @@ using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
 using VeterinerKlinigi.ViewModels;
+using VeterinerKlinigi.Services;
 
 namespace VeterinerKlinigi.Controllers;
 
@@ -274,6 +275,48 @@ public class VeterinariansController : Controller
 
         try
         {
+
+            // Mevcut veterinerin randevularini koru
+if (veterinarian != null)
+{
+    var protectedAppointments =
+        await AppointmentProtection
+            .GetProtectedAppointments(_context)
+            .AsNoTracking()
+            .Where(a =>
+                a.VeterinarianId == veterinarian.Id)
+            .ToListAsync();
+
+    // Randevusu olan veteriner pasif yapilamaz
+    if (!input.IsActive &&
+        protectedAppointments.Any())
+    {
+        ModelState.AddModelError(
+            nameof(input.IsActive),
+            "Bu veterinere ait bekleyen veya onaylanmış " +
+            "randevular bulunmaktadır. " +
+            "Veteriner pasif hale getirilemez.");
+    }
+
+    // Mevcut randevulara ait hizmetler kaldirilamaz
+    var affectedAppointment = protectedAppointments
+        .FirstOrDefault(a =>
+            !input.SelectedServiceIds.Contains(a.ServiceId));
+
+    if (affectedAppointment != null)
+    {
+        ModelState.AddModelError(
+            nameof(input.SelectedServiceIds),
+            $"#{affectedAppointment.Id} numaralı randevu " +
+            "seçimden kaldırılan hizmeti kullanmaktadır. " +
+            "Hizmet ataması kaldırılamaz.");
+    }
+
+    if (!ModelState.IsValid)
+    {
+        return View("Form", input);
+    }
+}
             if (veterinarian == null)
             {
                 // Mevcut hesaplarin veteriner hesabina

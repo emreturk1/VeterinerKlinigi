@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 using VeterinerKlinigi.ViewModels;
 
 namespace VeterinerKlinigi.Controllers;
@@ -119,6 +120,9 @@ public class ServicesController : Controller
     {
         input.Id = id;
 
+        await using var transaction =
+        await _context.Database.BeginTransactionAsync();
+
         var clinicId = await GetClinicIdAsync();
 
         if (clinicId == null)
@@ -205,11 +209,33 @@ public class ServicesController : Controller
         service.Description = input.Description?.Trim();
         service.DurationMinutes = input.DurationMinutes;
         service.Price = price;
+
+        // Mevcut randevusu olan hizmeti pasif yapmayi engelle
+if (!input.IsActive && service.Id > 0)
+{
+    bool hasProtectedAppointments =
+        await AppointmentProtection
+            .GetProtectedAppointments(_context)
+            .AnyAsync(a => a.ServiceId == service.Id);
+
+    if (hasProtectedAppointments)
+    {
+        ModelState.AddModelError(
+            nameof(input.IsActive),
+            "Bu hizmete ait bekleyen veya onaylanmış " +
+            "randevular bulunmaktadır. " +
+            "Hizmet pasif hale getirilemez.");
+
+        return View("Form", input);
+    }
+}
+
         service.IsActive = input.IsActive;
 
         try
         {
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
         catch (DbUpdateException)
         {

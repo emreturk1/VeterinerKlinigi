@@ -44,7 +44,7 @@
                   asp-route-id="@Model.Id"
                   method="post">
 
-                <div asp-validation-summary="ModelOnly"
+                <div asp-validation-summary="All"
                      class="text-danger mb-3"></div>
 
                 <div class="mb-3">
@@ -126,6 +126,9 @@
 
                     <label asp-for="IsActive"
                            class="form-check-label"></label>
+
+                    <span asp-validation-for="IsActive"
+                           class="text-danger d-block mt-2"></span>
 
                 </div>
 
