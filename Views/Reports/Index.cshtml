@@ -1,0 +1,651 @@
+@{
+    ViewData["Title"] = "Klinik Raporları";
+}
+
+<div class="container py-4"
+     id="reportPage"
+     data-report-url="@Url.Content("~/api/reports/clinic")">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h1 class="fw-bold text-success">
+                Klinik Raporları
+            </h1>
+
+            <p class="text-muted">
+                Klinik gelirlerini, randevu istatistiklerini
+                ve veteriner faaliyetlerini inceleyin.
+            </p>
+        </div>
+
+        <a asp-controller="Panel"
+           asp-action="Admin"
+           class="btn btn-outline-secondary">
+            Admin Paneline Dön
+        </a>
+
+    </div>
+
+    <!-- Tarih filtreleme -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <form id="reportFilter"
+                  class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+
+                    <label for="startDate" class="form-label">
+                        Başlangıç Tarihi
+                    </label>
+
+                    <input type="date"
+                           id="startDate"
+                           class="form-control"
+                           required />
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label for="endDate" class="form-label">
+                        Bitiş Tarihi
+                    </label>
+
+                    <input type="date"
+                           id="endDate"
+                           class="form-control"
+                           required />
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <button type="submit"
+                            class="btn btn-success">
+                        Raporu Getir
+                    </button>
+
+                    <button type="button"
+                            id="resetFilter"
+                            class="btn btn-outline-secondary">
+                        Bu Ay
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div id="reportMessage"
+         class="alert alert-info"
+         role="status">
+        Rapor yükleniyor...
+    </div>
+
+    <div id="reportResults" hidden>
+
+        <!-- Istatistik kartlari -->
+        <div class="row row-cols-1 row-cols-md-2
+                    row-cols-xl-4 g-3 mb-4">
+
+            <div class="col">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body">
+                        <p class="text-muted">Toplam Gelir</p>
+
+                        <h2 id="totalRevenue"
+                            class="fw-bold text-success">
+                            0 TL
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body">
+                        <p class="text-muted">Toplam Randevu</p>
+
+                        <h2 id="totalAppointments"
+                            class="fw-bold text-primary">
+                            0
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body">
+                        <p class="text-muted">Tamamlanan Randevu</p>
+
+                        <h2 id="completedAppointments"
+                            class="fw-bold text-success">
+                            0
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body">
+                        <p class="text-muted">Bekleyen Randevu</p>
+
+                        <h2 id="pendingAppointments"
+                            class="fw-bold text-warning">
+                            0
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Aylik gelir ve randevu durumlari -->
+        <div class="row g-4 mb-4">
+
+            <div class="col-lg-7">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-header bg-success text-white py-3">
+                        <h5 class="mb-0">Aylık Gelir Grafiği</h5>
+                    </div>
+
+                    <div class="card-body p-4"
+                         id="monthlyChart">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-header bg-success text-white py-3">
+                        <h5 class="mb-0">Randevu Durumları</h5>
+                    </div>
+
+                    <div class="card-body p-4"
+                         id="statusChart">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Hizmet raporu -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-header bg-success text-white py-3">
+
+                <h5 class="mb-0">
+                    Hizmet İstatistikleri
+                </h5>
+
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hizmet</th>
+                                <th>Toplam Randevu</th>
+                                <th>Tamamlanan</th>
+                                <th>Toplam Gelir</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="serviceTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Veteriner raporu -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-header bg-success text-white py-3">
+
+                <h5 class="mb-0">
+                    Veteriner İstatistikleri
+                </h5>
+
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Veteriner</th>
+                                <th>Toplam Randevu</th>
+                                <th>Tamamlanan</th>
+                                <th>Toplam Gelir</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="veterinarianTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="text-muted small">
+
+            Gelir hesaplamalarında yalnızca tamamlanan
+            randevuların kayıtlı ücretleri kullanılmaktadır.
+            Tutarlar ödeme tahsilatı anlamına gelmez.
+
+        </p>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        const reportPage =
+            document.getElementById("reportPage");
+
+        const reportUrl =
+            reportPage.dataset.reportUrl;
+
+        const moneyFormatter = new Intl.NumberFormat(
+            "tr-TR",
+            {
+                style: "currency",
+                currency: "TRY"
+            }
+        );
+
+        // Ekrandaki metni guncelle
+        function setText(id, value) {
+            document.getElementById(id).textContent = value;
+        }
+
+        // Para formatini duzenle
+        function formatMoney(value) {
+            return moneyFormatter.format(value);
+        }
+
+        // Tabloya guvenli sekilde satir ekle
+        function addRow(table, values) {
+
+            const row = document.createElement("tr");
+
+            values.forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+            table.appendChild(row);
+        }
+
+        // Bos tablo mesaji
+        function showEmptyTable(table) {
+
+            const row = document.createElement("tr");
+
+            const cell = document.createElement("td");
+
+            cell.colSpan = 4;
+
+            cell.className = "text-center text-muted py-4";
+
+            cell.textContent = "Rapor kaydı bulunamadı.";
+
+            row.appendChild(cell);
+
+            table.appendChild(row);
+        }
+
+        // Grafik cubugu olustur
+        function addBar(container, label, value,
+                        percentage, color) {
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className = "mb-3";
+
+            const heading = document.createElement("div");
+
+            heading.className =
+                "d-flex justify-content-between mb-1";
+
+            const labelElement = document.createElement("span");
+
+            labelElement.textContent = label;
+
+            const valueElement = document.createElement("strong");
+
+            valueElement.textContent = value;
+
+            heading.appendChild(labelElement);
+            heading.appendChild(valueElement);
+
+            const progress = document.createElement("div");
+
+            progress.className = "progress";
+
+            progress.style.height = "20px";
+
+            const bar = document.createElement("div");
+
+            bar.className = "progress-bar " + color;
+
+            bar.style.width =
+                Math.max(0, Math.min(100, percentage)) + "%";
+
+            progress.appendChild(bar);
+
+            wrapper.appendChild(heading);
+            wrapper.appendChild(progress);
+
+            container.appendChild(wrapper);
+        }
+
+        // Randevu durum grafigini olustur
+        function renderStatusChart(report) {
+
+            const container =
+                document.getElementById("statusChart");
+
+            container.replaceChildren();
+
+            const statuses = [
+                {
+                    name: "Bekliyor",
+                    count: report.pendingAppointments,
+                    color: "bg-warning"
+                },
+                {
+                    name: "Onaylandı",
+                    count: report.approvedAppointments,
+                    color: "bg-success"
+                },
+                {
+                    name: "Tamamlandı",
+                    count: report.completedAppointments,
+                    color: "bg-primary"
+                },
+                {
+                    name: "Reddedildi",
+                    count: report.rejectedAppointments,
+                    color: "bg-danger"
+                },
+                {
+                    name: "İptal Edildi",
+                    count: report.cancelledAppointments,
+                    color: "bg-secondary"
+                }
+            ];
+
+            statuses.forEach(status => {
+
+                const percentage =
+                    report.totalAppointments === 0
+                    ? 0
+                    : status.count /
+                      report.totalAppointments * 100;
+
+                addBar(
+                    container,
+                    status.name,
+                    status.count,
+                    percentage,
+                    status.color
+                );
+
+            });
+        }
+
+        // Aylik gelir grafigini olustur
+        function renderMonthlyChart(report) {
+
+            const container =
+                document.getElementById("monthlyChart");
+
+            container.replaceChildren();
+
+            const maxRevenue = Math.max(
+                0,
+                ...report.monthlyRevenue.map(m => m.revenue)
+            );
+
+            report.monthlyRevenue.forEach(month => {
+
+                const parts = month.month.split("-");
+
+                const date = new Date(
+                    Number(parts[0]),
+                    Number(parts[1]) - 1,
+                    1
+                );
+
+                const label = date.toLocaleDateString(
+                    "tr-TR",
+                    {
+                        month: "long",
+                        year: "numeric"
+                    }
+                );
+
+                const percentage =
+                    maxRevenue === 0
+                    ? 0
+                    : month.revenue / maxRevenue * 100;
+
+                addBar(
+                    container,
+                    label,
+                    formatMoney(month.revenue),
+                    percentage,
+                    "bg-success"
+                );
+
+            });
+        }
+
+        // Hizmet ve veteriner tablolarini doldur
+        function renderTables(report) {
+
+            const serviceTable =
+                document.getElementById("serviceTable");
+
+            const veterinarianTable =
+                document.getElementById("veterinarianTable");
+
+            serviceTable.replaceChildren();
+            veterinarianTable.replaceChildren();
+
+            report.services.forEach(service => {
+
+                addRow(serviceTable, [
+                    service.serviceName,
+                    service.totalAppointments,
+                    service.completedAppointments,
+                    formatMoney(service.revenue)
+                ]);
+
+            });
+
+            report.veterinarians.forEach(veterinarian => {
+
+                addRow(veterinarianTable, [
+                    veterinarian.veterinarianName,
+                    veterinarian.totalAppointments,
+                    veterinarian.completedAppointments,
+                    formatMoney(veterinarian.revenue)
+                ]);
+
+            });
+
+            if (report.services.length === 0) {
+                showEmptyTable(serviceTable);
+            }
+
+            if (report.veterinarians.length === 0) {
+                showEmptyTable(veterinarianTable);
+            }
+        }
+
+        // REST API uzerinden raporu getir
+        async function loadReport(startDate, endDate) {
+
+            const message =
+                document.getElementById("reportMessage");
+
+            const results =
+                document.getElementById("reportResults");
+
+            message.hidden = false;
+
+            message.className = "alert alert-info";
+
+            message.textContent = "Rapor yükleniyor...";
+
+            results.hidden = true;
+
+            try {
+
+                const params = new URLSearchParams();
+
+                if (startDate) {
+                    params.set("startDate", startDate);
+                }
+
+                if (endDate) {
+                    params.set("endDate", endDate);
+                }
+
+                const url = reportUrl +
+                    (params.toString()
+                        ? "?" + params.toString()
+                        : "");
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+
+                    const error = await response
+                        .json()
+                        .catch(() => null);
+
+                    throw new Error(
+                        error?.message ||
+                        "Rapor alınamadı. HTTP: " +
+                        response.status
+                    );
+                }
+
+                const report = await response.json();
+
+                document.getElementById("startDate").value =
+                    report.startDate;
+
+                document.getElementById("endDate").value =
+                    report.endDate;
+
+                setText(
+                    "totalRevenue",
+                    formatMoney(report.totalRevenue)
+                );
+
+                setText(
+                    "totalAppointments",
+                    report.totalAppointments
+                );
+
+                setText(
+                    "completedAppointments",
+                    report.completedAppointments
+                );
+
+                setText(
+                    "pendingAppointments",
+                    report.pendingAppointments
+                );
+
+                renderStatusChart(report);
+
+                renderMonthlyChart(report);
+
+                renderTables(report);
+
+                message.hidden = true;
+
+                results.hidden = false;
+
+            }
+            catch (error) {
+
+                message.className = "alert alert-danger";
+
+                message.textContent = error.message;
+            }
+        }
+
+        // Tarih filtreleme
+        document.getElementById("reportFilter")
+            .addEventListener("submit", function (event) {
+
+                event.preventDefault();
+
+                const startDate =
+                    document.getElementById("startDate").value;
+
+                const endDate =
+                    document.getElementById("endDate").value;
+
+                loadReport(startDate, endDate);
+
+            });
+
+        // Mevcut aya don
+        document.getElementById("resetFilter")
+            .addEventListener("click", function () {
+
+                loadReport();
+
+            });
+
+        // Sayfa acildiginda raporu otomatik getir
+        loadReport();
+
+    </script>
+}

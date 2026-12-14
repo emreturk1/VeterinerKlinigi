@@ -2,12 +2,92 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinigi.DTOs;
 using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Services;
 
 public class VaccinationService
 {
+    // Yetkili olunan hayvanin asi takvimini getir
+public async Task<VaccinationCalendarDto?>
+    GetCalendarAsync(
+        ClaimsPrincipal user,
+        int petId)
+{
+    var pet = await GetAccessiblePets(user)
+        .AsNoTracking()
+        .Include(p => p.Vaccinations)
+        .FirstOrDefaultAsync(p => p.Id == petId);
+
+    if (pet == null)
+    {
+        return null;
+    }
+
+    var today = DateOnly.FromDateTime(
+        AppointmentRules.GetClinicNow());
+
+    var records = pet.Vaccinations
+        .OrderByDescending(v => v.VaccinationDate)
+        .ToList();
+
+    // Entity nesnelerini DTO nesnelerine donustur
+    var history = records
+        .Select(v => new VaccinationDto
+        {
+            Id = v.Id,
+
+            PetId = v.PetId,
+
+            VaccineName = v.VaccineName,
+
+            VaccinationDate = v.VaccinationDate,
+
+            NextDoseDate = v.NextDoseDate,
+
+            Notes = v.Notes
+        })
+        .ToList();
+
+    // Daha yeni bir uygulamasi bulunan eski dozlari ele
+    var activeDoses = history
+        .Where(v =>
+            v.NextDoseDate.HasValue &&
+            !history.Any(other =>
+                string.Equals(
+                    other.VaccineName,
+                    v.VaccineName,
+                    StringComparison.OrdinalIgnoreCase) &&
+                other.VaccinationDate > v.VaccinationDate))
+        .ToList();
+
+    // Bugunku ve gelecekteki dozlar
+    var upcoming = activeDoses
+        .Where(v => v.NextDoseDate!.Value >= today)
+        .OrderBy(v => v.NextDoseDate)
+        .ToList();
+
+    // Tarihi gecmis dozlar
+    var overdue = activeDoses
+        .Where(v => v.NextDoseDate!.Value < today)
+        .OrderBy(v => v.NextDoseDate)
+        .ToList();
+
+    return new VaccinationCalendarDto
+    {
+        PetId = pet.Id,
+
+        PetName = pet.Name,
+
+        History = history,
+
+        Upcoming = upcoming,
+
+        Overdue = overdue
+    };
+}
     private readonly ApplicationDbContext _context;
     private readonly UserManager<IdentityUser> _userManager;
 

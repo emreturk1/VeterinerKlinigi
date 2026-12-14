@@ -45,6 +45,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<PetPhotoService>();
 builder.Services.AddScoped<VaccinationService>();
 builder.Services.AddScoped<AppointmentService>();
+builder.Services.AddScoped<ReportService>();
 
 var app = builder.Build();
 
@@ -69,6 +70,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",

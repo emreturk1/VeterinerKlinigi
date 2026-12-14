@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.DTOs;
 
 namespace VeterinerKlinigi.Services;
 
@@ -890,6 +891,66 @@ public async Task<(bool Found, string? Error)>
             "Sistem şu anda başka bir işlem yapıyor. " +
             "Lütfen tekrar deneyiniz.");
     }
+}
+    // Uyenin yalnizca kendi randevularini getir
+public IQueryable<Appointment> GetOwnedAppointments(
+    ClaimsPrincipal user)
+{
+    var userId = _userManager.GetUserId(user);
+
+    if (user.Identity?.IsAuthenticated != true ||
+        userId == null ||
+        !user.IsInRole(RoleNames.Uye))
+    {
+        return _context.Appointments
+            .Where(a => false);
+    }
+
+    return _context.Appointments
+        .Where(a => a.Pet!.OwnerId == userId);
+}
+
+    // Secilen hizmeti verebilen aktif veterinerleri getir
+public async Task<ServiceVeterinariansDto?>
+    GetVeterinariansForServiceAsync(int serviceId)
+{
+    var service = await _context.Services
+        .AsNoTracking()
+        .FirstOrDefaultAsync(s =>
+            s.Id == serviceId &&
+            s.IsActive);
+
+    if (service == null)
+    {
+        return null;
+    }
+
+    var veterinarians = await _context.Veterinarians
+        .AsNoTracking()
+        .Where(v =>
+            v.IsActive &&
+            v.ClinicId == service.ClinicId &&
+            _context.VeterinarianServices.Any(vs =>
+                vs.VeterinarianId == v.Id &&
+                vs.ServiceId == serviceId))
+        .OrderBy(v => v.FullName)
+        .Select(v => new VeterinarianDto
+        {
+            Id = v.Id,
+            Name = v.FullName
+        })
+        .ToListAsync();
+
+    return new ServiceVeterinariansDto
+    {
+        ServiceId = service.Id,
+
+        DurationMinutes = service.DurationMinutes,
+
+        Price = service.Price,
+
+        Veterinarians = veterinarians
+    };
 }
     private static AppointmentSlotResult Error(
         string message)

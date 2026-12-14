@@ -31,14 +31,9 @@ public class AppointmentsController : Controller
 
     // Kullanicinin kendi randevularini getir
     private IQueryable<Appointment> OwnedAppointments()
-    {
-        var userId = _userManager.GetUserId(User);
-
-        return _context.Appointments
-            .Where(a =>
-                userId != null &&
-                a.Pet!.OwnerId == userId);
-    }
+{
+    return _appointmentService.GetOwnedAppointments(User);
+}
 
     // Hayvan ve hizmet seceneklerini yukle
     private async Task LoadOptionsAsync(
@@ -234,47 +229,23 @@ public async Task<IActionResult> Edit(int id)
 }
 
     // Secilen hizmete uygun veterinerleri getir
-    [HttpGet]
-    public async Task<IActionResult> GetVeterinarians(
-        int serviceId)
-    {
-        var service = await _context.Services
-            .AsNoTracking()
-            .FirstOrDefaultAsync(s =>
-                s.Id == serviceId &&
-                s.IsActive);
-
-        if (service == null)
+    // Secilen hizmete uygun veterinerleri getir
+        [HttpGet]
+        public async Task<IActionResult> GetVeterinarians(int serviceId)
         {
-            return NotFound(new
+            var result = await _appointmentService
+                .GetVeterinariansForServiceAsync(serviceId);
+
+            if (result == null)
             {
-                message = "Hizmet bulunamadı."
-            });
+                return BadRequest(new
+                {
+                message = "Hizmet bulunamadı veya aktif değil."
+                });
+            }
+
+            return Json(result);
         }
-
-        var veterinarians = await _context.Veterinarians
-            .AsNoTracking()
-            .Where(v =>
-                v.IsActive &&
-                v.ClinicId == service.ClinicId &&
-                v.VeterinarianServices.Any(s =>
-                    s.ServiceId == serviceId))
-            .OrderBy(v => v.FullName)
-            .Select(v => new
-            {
-                id = v.Id,
-                name = v.FullName
-            })
-            .ToListAsync();
-
-        return Json(new
-        {
-            durationMinutes = service.DurationMinutes,
-            price = service.Price,
-            veterinarians
-        });
-    }
-
     // Uygun randevu saatlerini getir
     [HttpGet]
     [ResponseCache(

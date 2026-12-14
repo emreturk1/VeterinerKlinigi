@@ -216,3 +216,74 @@ güvenlik kontrolleri 7. gün tamamlanacaktır.
 - Evcil hayvan detay sayfasına muayene geçmişi bağlantısı eklendi.
 - Üye ve veteriner panellerindeki buton yerleşimleri düzenlendi.
 - Randevu, hasta, muayene ve yetkilendirme testleri gerçekleştirildi.
+
+### 8. Gün - 14.12.2026
+
+- REST API altyapısı oluşturuldu.
+- API Controller sınıfları ayrı bir klasörde düzenlendi.
+- Entity yerine DTO kullanılarak güvenli veri aktarımı sağlandı.
+- Randevu listeleme ve detay API uçları oluşturuldu.
+- Evcil hayvana ve randevu durumuna göre LINQ filtreleme uygulandı.
+- Randevu sahipliği sorgusu ortak servis katmanına taşındı.
+- Hizmete uygun veterinerleri listeleyen REST API geliştirildi.
+- Veteriner listeleme işlemleri ortak servis katmanında birleştirildi.
+- Uygun randevu saatlerini getiren REST API oluşturuldu.
+- REST API üzerinden yeni randevu oluşturulması sağlandı.
+- Randevu oluşturma işlemlerinde mevcut iş kuralları kullanıldı.
+- HTTP 201 Created ve Location başlığı desteği sağlandı.
+- API istekleri için veri doğrulama kontrolleri uygulandı.
+- POST istekleri için CSRF koruması oluşturuldu.
+- API uçlarına rol ve kayıt sahipliği kontrolleri eklendi.
+- Aşı geçmişi ve aşı takvimi REST API uçları oluşturuldu.
+- Yaklaşan ve geciken aşıların listelenmesi sağlandı.
+- Ortak aşı takvimi servis metodu geliştirildi.
+- ClinicReportDto ve ilgili rapor DTO sınıfları oluşturuldu.
+- ReportService ortak raporlama servisi geliştirildi.
+- LINQ ile filtreleme, gruplama, sıralama ve toplama işlemleri uygulandı.
+- Tamamlanan randevular üzerinden klinik gelir raporu oluşturuldu.
+- Hizmet ve veteriner bazlı istatistikler geliştirildi.
+- Aylık gelir ve randevu durum grafikleri oluşturuldu.
+- Tarih aralığına göre rapor filtreleme özelliği eklendi.
+- Admin raporlama paneli REST API ile entegre edildi.
+- JavaScript Fetch API kullanılarak dinamik veri aktarımı sağlandı.
+- Grafikler Bootstrap ve JavaScript kullanılarak oluşturuldu.
+- HTTP durum kodları ve API yetkilendirme testleri gerçekleştirildi.
+- API üzerinden randevu oluşturma ve çakışma testleri yapıldı.
+- NuGet paketlerindeki güvenlik uyarısı giderildi.
+- Microsoft ASP.NET Core ve Entity Framework Core paketleri güncellendi.
+- .NET SDK ve Entity Framework CLI güncellendi.
+- Veritabanı modelinde yeni migration gerektiren değişiklik olmadığı doğrulandı.
+- Paket güncellemelerinden sonra genel sistem testleri gerçekleştirildi.
+
+## REST API Uçları
+
+| HTTP Metodu | Endpoint | Yetkili Rol | Açıklama |
+|---|---|---|---|
+| GET | /api/appointments | Üye | Randevuları listeler |
+| GET | /api/appointments/{id} | Üye | Randevu detaylarını getirir |
+| GET | /api/appointments/veterinarians | Üye | Hizmete uygun veterinerleri getirir |
+| GET | /api/appointments/available-slots | Üye | Uygun randevu saatlerini getirir |
+| GET | /api/appointments/csrf-token | Üye | Antiforgery token oluşturur |
+| POST | /api/appointments | Üye | Yeni randevu oluşturur |
+| GET | /api/vaccinations/{petId} | Üye | Aşı geçmişi ve aşı takvimini getirir |
+| GET | /api/reports/clinic | Admin | Klinik istatistiklerini ve gelir raporlarını getirir |
+
+### API Güvenliği
+
+- ASP.NET Core Identity ile kimlik doğrulama
+- Rol bazlı yetkilendirme
+- Kayıt sahipliği kontrolleri
+- IDOR saldırılarına karşı erişim kontrolleri
+- POST isteklerinde CSRF koruması
+- DTO tabanlı veri aktarımı
+- Sunucu taraflı veri doğrulama
+- Ortak servis katmanında randevu çakışma kontrolleri
+
+### HTTP Durum Kodları
+
+- 200 OK: Başarılı veri getirme işlemi
+- 201 Created: Başarılı kayıt oluşturma işlemi
+- 400 Bad Request: Geçersiz istek veya iş kuralı ihlali
+- 401 Unauthorized: Kimlik doğrulaması yapılmamış kullanıcı
+- 403 Forbidden: Yetkisiz kullanıcı rolü
+- 404 Not Found: Bulunamayan veya erişim yetkisi olmayan kayıt
