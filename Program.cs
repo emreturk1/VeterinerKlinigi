@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Services;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Constants;
+using ModelContextProtocol.AspNetCore;
+using VeterinerKlinigi.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +50,79 @@ builder.Services.AddScoped<VaccinationService>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<ReportService>();
 
+// MCP icin ayri Bearer Token kimlik dogrulamasi
+builder.Services.AddAuthentication()
+    .AddBearerToken("McpBearer", options =>
+    {
+        options.BearerTokenExpiration =
+            TimeSpan.FromMinutes(30);
+
+        options.RefreshTokenExpiration =
+            TimeSpan.FromMinutes(30);
+    });
+
+// MCP erisim politikasi
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("McpMember", policy =>
+    {
+        policy.AddAuthenticationSchemes("McpBearer");
+
+        policy.RequireAuthenticatedUser();
+
+        policy.RequireRole(RoleNames.Uye);
+
+        // Kullanicinin hesabini ve yetkisini yeniden kontrol et
+        policy.RequireAssertion(async authorizationContext =>
+        {
+            if (authorizationContext.Resource
+                is not HttpContext httpContext)
+            {
+                return false;
+            }
+
+            if (!httpContext.Request.IsHttps)
+            {
+                return false;
+            }
+
+            var signInManager = httpContext.RequestServices
+                .GetRequiredService<SignInManager<IdentityUser>>();
+
+            var userManager = httpContext.RequestServices
+                .GetRequiredService<UserManager<IdentityUser>>();
+
+            var user = await signInManager
+                .ValidateSecurityStampAsync(
+                    authorizationContext.User);
+
+            if (user == null)
+            {
+                return false;
+            }
+
+            if (await userManager.IsLockedOutAsync(user))
+            {
+                return false;
+            }
+
+            return await userManager.IsInRoleAsync(
+                user,
+                RoleNames.Uye);
+        });
+    });
+});
+
+// MCP sunucusunu yapilandir
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options =>
+    {
+        options.SessionMode =
+            HttpServerSessionMode.Stateless;
+    })
+    .WithTools<VaccinationTools>()
+    .WithTools<AppointmentTools>();
+
 var app = builder.Build();
 
 // Kullanici rolleri ve baslangic admin hesabi
@@ -70,6 +146,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+// Yetkilendirme ile korunan MCP endpoint'i
+app.MapMcp("/mcp")
+    .RequireAuthorization("McpMember");
 app.MapControllers();
 
 app.MapControllerRoute(

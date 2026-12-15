@@ -287,3 +287,155 @@ güvenlik kontrolleri 7. gün tamamlanacaktır.
 - 401 Unauthorized: Kimlik doğrulaması yapılmamış kullanıcı
 - 403 Forbidden: Yetkisiz kullanıcı rolü
 - 404 Not Found: Bulunamayan veya erişim yetkisi olmayan kayıt
+
+### 9. Gün - 15.12.2026
+
+- Model Context Protocol (MCP) entegrasyonu gerçekleştirildi.
+- Resmî ModelContextProtocol.AspNetCore SDK paketi projeye eklendi.
+- Streamable HTTP tabanlı MCP sunucusu oluşturuldu.
+- Stateless MCP çalışma modeli yapılandırıldı.
+- MCP için ayrı Bearer Token kimlik doğrulama sistemi geliştirildi.
+- 30 dakika geçerli erişim tokeni oluşturma mekanizması eklendi.
+- MCP erişimine özel rol bazlı yetkilendirme politikası oluşturuldu.
+- Kullanıcı güvenlik damgası, hesap kilidi ve güncel rol kontrolleri uygulandı.
+- Üyelere özel yapay zekâ entegrasyonu sayfası oluşturuldu.
+- MCP token oluşturma işlemlerinde CSRF koruması uygulandı.
+- asi_takvimi MCP aracı geliştirildi.
+- Hayvan adı ve ID numarasına göre aşı takvimi sorgulama sağlandı.
+- Türkçe karakter destekli hayvan adı karşılaştırması uygulandı.
+- uygun_saatler MCP aracı geliştirildi.
+- Hizmete ve tarihe göre uygun veterinerlerin ve saatlerin listelenmesi sağlandı.
+- randevu_olustur MCP aracı geliştirildi.
+- MCP üzerinden Bekliyor durumunda yeni randevu oluşturulması sağlandı.
+- MCP işlemlerinde DTO tabanlı veri aktarımı uygulandı.
+- MVC, REST API ve MCP ortak servis katmanına bağlandı.
+- Mevcut randevu çakışma ve müsaitlik kuralları MCP araçlarında kullanıldı.
+- MCP araçlarına parametre doğrulama kontrolleri eklendi.
+- Hayvan sahipliği ve yetkisiz kayıt erişimi kontrolleri uygulandı.
+- Node.js ve MCP Inspector test ortamı hazırlandı.
+- Üç MCP aracı MCP Inspector üzerinden çalıştırıldı.
+- MCP üzerinden oluşturulan randevular MVC, REST API ve veritabanında doğrulandı.
+- Randevu çakışma ve geçersiz parametre testleri gerçekleştirildi.
+- Farklı üye hesaplarıyla kayıt sahipliği testleri gerçekleştirildi.
+- Geçersiz token ve tokensiz bağlantı testleri yapıldı.
+- Geçici test randevuları temizlendi.
+
+## Model Context Protocol (MCP) Entegrasyonu
+
+VetCare uygulaması, yapay zekâ asistanlarının klinik sistemindeki
+verilere güvenli şekilde erişebilmesi ve randevu oluşturabilmesi
+için bir MCP sunucusu içermektedir.
+
+### MCP Sunucu Bilgileri
+
+| Özellik | Değer |
+|---|---|
+| Endpoint | https://localhost:7228/mcp |
+| Transport | Streamable HTTP |
+| Çalışma modeli | Stateless |
+| Kimlik doğrulama | Bearer Token |
+| Token geçerlilik süresi | 30 dakika |
+| Yetkili rol | Üye |
+| MCP araç sayısı | 3 |
+
+### MCP Araçları
+
+| Araç | Parametreler | İşlem Türü | Açıklama |
+|---|---|---|---|
+| asi_takvimi | hayvanAdi, hayvanId | Okuma | Hayvanın aşı geçmişini, yaklaşan ve geciken aşılarını getirir. |
+| uygun_saatler | hayvanId, hizmetId, tarih | Okuma | Uygun veterinerleri ve randevu saatlerini listeler. |
+| randevu_olustur | hayvanId, hizmetId, veterinerId, tarih, saat, onay, not | Yazma | Yeni randevuyu Bekliyor durumunda oluşturur. |
+
+### MCP İstemci Bağlantısı
+
+1. VetCare uygulaması çalıştırılır.
+2. Üye hesabıyla giriş yapılır.
+3. Yapay Zekâ Entegrasyonu sayfası açılır.
+4. Erişim tokeni oluşturulur.
+5. MCP Inspector aşağıdaki komutla çalıştırılır:
+
+```powershell
+npx @modelcontextprotocol/inspector
+```
+
+6. Streamable HTTP bağlantı türü seçilir.
+7. MCP sunucu adresi girilir.
+8. Authorization başlığı Bearer Token ile yapılandırılır.
+9. Sunucuya bağlanılır ve MCP araçları listelenir.
+
+### Örnek MCP Araç Çağrıları
+
+#### Aşı Takvimi Sorgulama
+
+Araç: `asi_takvimi`
+
+```json
+{
+    "hayvanAdi": "Pamuk"
+}
+```
+
+#### Uygun Randevu Saatlerini Sorgulama
+
+Araç: `uygun_saatler`
+
+```json
+{
+    "hayvanId": 1,
+    "hizmetId": 1,
+    "tarih": "2026-12-16"
+}
+```
+
+#### Randevu Oluşturma
+
+Araç: `randevu_olustur`
+
+```json
+{
+    "hayvanId": 1,
+    "hizmetId": 1,
+    "veterinerId": 1,
+    "tarih": "2026-12-16",
+    "saat": "10:00",
+    "onay": true,
+    "not": "MCP test randevusu."
+}
+```
+
+Örnek çağrılardaki tarih ve ID değerleri test verilerine aittir.
+Gerçek çağrılarda güncel tarih, uygun saat ve ilgili kullanıcıya
+ait hayvan numarası kullanılmalıdır.
+
+### MCP Güvenliği
+
+- Bearer Token tabanlı kimlik doğrulama
+- Süreli erişim tokenleri
+- HTTPS bağlantısı
+- Rol bazlı yetkilendirme
+- Kullanıcı güvenlik damgası kontrolü
+- Hesap kilidi kontrolü
+- Güncel kullanıcı rolü kontrolü
+- Hayvan sahipliği kontrolü
+- IDOR saldırılarına karşı kayıt erişim kontrolleri
+- Parametre doğrulama
+- Randevu çakışma kontrolü
+- DTO tabanlı veri aktarımı
+
+Randevu oluşturma aracı kullanıcı onayını temsil eden bir parametre
+içerir. Bu parametre bağımsız bir kullanıcı onay mekanizması değildir.
+
+MCP bağlantısı yerel test ortamında süreli Bearer Token ile
+gerçekleştirilir. Tam kapsamlı OAuth sunucusu kullanılmamaktadır.
+
+### Ortak Servis Mimarisi
+
+MVC Controller, REST API Controller ve MCP araçları aynı servis
+katmanını kullanmaktadır.
+
+- AppointmentService
+- VaccinationService
+- ReportService (MVC raporlama arayüzü ve REST API)
+
+Bu mimari sayesinde iş kurallarının farklı bileşenlerde tekrar
+yazılması önlenmiş ve veri tutarlılığı sağlanmıştır.
