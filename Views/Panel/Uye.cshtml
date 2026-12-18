@@ -1,83 +1,46 @@
-@{
-    ViewData["Title"] = "Üye Paneli";
-}
-
-<div class="container py-5">
-
-    <div class="mb-4">
-        <h1 class="fw-bold text-success">Üye Paneli</h1>
-        <p class="text-muted">
-            Hoş geldiniz, @User.Identity?.Name
-        </p>
-    </div>
-
-    <div class="alert alert-success">
-        VetCare hesabınıza başarıyla giriş yaptınız.
-    </div>
-
-    <div class="row g-4">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Evcil Hayvanlarım</h5>
-                    <p class="text-muted">
-                        Evcil hayvanlarınızı kaydedin ve yönetin.
-                    </p>
-                    <a asp-controller="Pets"
-                        asp-action="Index"
-                        class="btn btn-outline-success">
-                        Hayvanlarımı Yönet
-                    </a>
-
-
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Randevularım</h5>
-                    <p class="text-muted">
-                        Yeni randevu alın ve randevularınızı takip edin.
-                    </p>
-                    <a asp-controller="Appointments"
-                        asp-action="Index"
-                        class="btn btn-outline-success mt-2">
-                        Randevularımı Yönet
-                    </a>
-
-                    <a asp-controller="Appointments"
-                        asp-action="ExaminationHistory"
-                        class="btn btn-outline-primary mt-2">
-                        Muayene Geçmişim
-                    </a>
-
-                    <a asp-controller="McpAccess"
-                        asp-action="Index"
-                        class="btn btn-outline-success mt-2">
-                        Yapay Zekâ Entegrasyonu
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Aşı Geçmişi</h5>
-                    <p class="text-muted">
-                        Hayvanlarınızın aşı kayıtlarını görüntüleyin.
-                    </p>
-                    <a asp-controller="Vaccinations"
-                        asp-action="Index"
-                        class="btn btn-outline-success mt-2">
-                        Aşı Takvimim
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    </div>
+@{ ViewData["Title"] = "Üye Paneli"; }
+<section class="vc-banner"><h1>Üye Paneli</h1><p>Evcil hayvanlarınızın sağlık takibi</p><svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38" fill="currentColor"><ellipse cx="7" cy="17" rx="4" ry="5.6"/><ellipse cx="15" cy="9" rx="4" ry="6"/><ellipse cx="25" cy="9" rx="4" ry="6"/><ellipse cx="33" cy="17" rx="4" ry="5.6"/><path d="M20 17C15 17 6 27 7 32S14 36 20 34C26 36 32 37 33 32S25 17 20 17"/></svg></section>
+<div class="vc-grid">
+    <article class="vc-tile">
+        <a asp-controller="Appointments" asp-action="Create">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5H20V21H4Z M4 10H20 M8 3V7 M16 3V7 M9 15L11 17L15 13"/></svg>
+            <h2>Randevu al</h2>
+            <p>Bir hekim ve uygun saat seçin.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Pets" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21L4 13C-2 6 7 0 12 7C17 0 26 6 20 13Z"/></svg>
+            <h2>Evcil hayvanlarım</h2>
+            <p>Yeni bir dost ekleyin veya bilgilerini düzenleyin.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Appointments" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H18V21H6Z M10 8H14 M10 12H14 M10 16H12"/></svg>
+            <h2>Randevularım</h2>
+            <p>Randevularınızın onay durumunu kontrol edin.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Vaccinations" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4L20 10 M16 6L19 3 M17 2L22 7 M9 6L18 15 M10 7L3 14L10 21L17 14 M6 18L2 22 M8 10L10 12"/></svg>
+            <h2>Aşı takvimim</h2>
+            <p>Aşı geçmişini ve yaklaşan dozları görün.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Appointments" asp-action="ExaminationHistory">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3V9A5 5 0 0 0 14 9V3 M4 3H6 M14 3H12 M9 14V16A5 5 0 0 0 19 16V12 M19 12A2 2 0 1 0 19 8A2 2 0 1 0 19 12"/></svg>
+            <h2>Muayene geçmişim</h2>
+            <p>Veterinerinizin muayene notlarını okuyun.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="McpAccess" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg>
+            <h2>Yapay zekâ entegrasyonu</h2>
+            <p>MCP istemcisi için erişim anahtarı oluşturun.</p>
+        </a>
+    </article>
 </div>

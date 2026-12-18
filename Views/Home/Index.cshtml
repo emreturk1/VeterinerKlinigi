@@ -1,8 +1,29 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@using VeterinerKlinigi.Constants
+@{ ViewData["Title"] = "Ana sayfa"; }
+<section class="vc-hero">
+    <div>
+        <h1>Dostlarınızın sağlığı <em>önceliğimiz.</em></h1>
+        <p>Veteriner randevularınızı planlayın, aşı tarihlerini ve muayene notlarını tek yerden takip edin.</p>
+        @if (User.IsInRole(RoleNames.Uye))
+        {
+            <a class="vc-cta" asp-controller="Appointments" asp-action="Create">Randevu al <span aria-hidden="true">→</span></a>
+        }
+        else if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="vc-cta" asp-controller="Panel" asp-action="Index">Panelime git <span aria-hidden="true">→</span></a>
+        }
+        else
+        {
+            <a class="vc-cta" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Create", "Appointments", new { area = "" })">Randevu al <span aria-hidden="true">→</span></a>
+        }
+    </div>
+    <img src="~/images/vetcare.webp" asp-append-version="true" alt="Yan yana oturan golden retriever ve tekir kedi" />
+</section>
+<section id="hizmetler">
+    <h2>VetCare ile neler yapabilirsiniz?</h2>
+    <div class="vc-grid">
+        <article class="vc-feature"><svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5H20V21H4Z M4 10H20 M8 3V7 M16 3V7 M9 15L11 17L15 13"/></svg><div><h3>Randevu planlayın</h3><p>Hizmet ve hekim seçin, size uygun saati bulun.</p></div></article>
+        <article class="vc-feature"><svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4L20 10 M16 6L19 3 M17 2L22 7 M9 6L18 15 M10 7L3 14L10 21L17 14 M6 18L2 22 M8 10L10 12"/></svg><div><h3>Aşı takvimini izleyin</h3><p>Yapılan aşıları ve sonraki doz tarihlerini görün.</p></div></article>
+        <article class="vc-feature"><svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21L4 13C-2 6 7 0 12 7C17 0 26 6 20 13Z"/></svg><div><h3>Sağlık geçmişini inceleyin</h3><p>Her dostunuzun muayene notlarına ayrı ayrı ulaşın.</p></div></article>
+    </div>
+</section>

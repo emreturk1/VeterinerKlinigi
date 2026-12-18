@@ -1,124 +1,48 @@
-@{
-    ViewData["Title"] = "Admin Paneli";
-}
-
-<div class="container py-5">
-
-    <div class="mb-4">
-        <h1 class="fw-bold text-success">Admin Paneli</h1>
-        <p class="text-muted">
-            Hoş geldiniz, @User.Identity?.Name
-        </p>
-    </div>
-
-    <div class="alert alert-success">
-        Yönetici hesabınızla başarıyla giriş yaptınız.
-    </div>
-
-    <div class="row g-4">
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Klinik Yönetimi</h5>
-
-                    <p class="text-muted">
-        Klinik bilgileri ve çalışma saatleri.
-    </p>
-
-    <a asp-controller="Clinics"
-       asp-action="Index"
-       class="btn btn-outline-success">
-        Kliniği Yönet
-    </a>
-    <a asp-controller="ClinicWorkingHours"
-       asp-action="Index"
-       class="btn btn-outline-success mt-2">
-        Çalışma Saatleri
-    </a>
-
-
-</div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-    <h5>Hizmet Yönetimi</h5>
-
-    <p class="text-muted">
-        Hizmetler, ücretler ve süreler.
-    </p>
-
-    <a asp-controller="Services"
-       asp-action="Index"
-       class="btn btn-outline-success">
-        Hizmetleri Yönet
-    </a>
-</div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Veteriner Yönetimi</h5>
-                    <p class="text-muted">
-                        Veterinerler ve uzmanlık alanları.
-                    </p>
-                    <a asp-controller="Specialties"
-                        asp-action="Index"
-                       class="btn btn-outline-success">
-                       Uzmanlık Alanlarını Yönet
-                    </a>
-                    <a asp-controller="Veterinarians"
-                        asp-action="Index"
-                      class="btn btn-outline-success mt-2">
-                      Veterinerleri Yönet
-                    </a>
-                    <a asp-controller="Vaccinations"
-                        asp-action="Index"
-                        class="btn btn-outline-success mt-2">
-                        Aşı Kayıtlarını Yönet
-                    </a>
-
-                    <a asp-controller="AppointmentManagement"
-                        asp-action="Index"
-                        class="btn btn-outline-success mt-2">
-                        Randevuları Yönet
-                    </a>
-
-                    <a asp-controller="Reports"
-                        asp-action="Index"
-                        class="btn btn-outline-success mt-2">
-                        Klinik Raporlarını Görüntüle
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Randevu Yönetimi</h5>
-                    <p class="text-muted">
-                        Randevuları inceleme ve yönetme.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Raporlar ve İstatistikler</h5>
-                    <p class="text-muted">
-                        Klinik performansı ve genel raporlar.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-    </div>
+@{ ViewData["Title"] = "Admin Paneli"; }
+<section class="vc-banner"><h1>Admin Paneli</h1><p>Klinik ayarları ve hasta işlemleri</p><svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38" fill="currentColor"><ellipse cx="7" cy="17" rx="4" ry="5.6"/><ellipse cx="15" cy="9" rx="4" ry="6"/><ellipse cx="25" cy="9" rx="4" ry="6"/><ellipse cx="33" cy="17" rx="4" ry="5.6"/><path d="M20 17C15 17 6 27 7 32S14 36 20 34C26 36 32 37 33 32S25 17 20 17"/></svg></section>
+<div class="vc-grid">
+    <article class="vc-tile">
+        <a asp-controller="Clinics" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3H15V9H21V15H15V21H9V15H3V9H9Z"/></svg>
+            <h2>Klinik</h2>
+            <p>Klinik bilgilerini ve çalışma saatlerini düzenleyin.</p>
+        </a>
+        <a class="vc-sub" asp-controller="ClinicWorkingHours" asp-action="Index">Çalışma saatleri →</a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Services" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H18V21H6Z M10 8H14 M10 12H14 M10 16H12"/></svg>
+            <h2>Hizmetler</h2>
+            <p>Hizmet sürelerini ve ücretlerini düzenleyin.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Veterinarians" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3V9A5 5 0 0 0 14 9V3 M4 3H6 M14 3H12 M9 14V16A5 5 0 0 0 19 16V12 M19 12A2 2 0 1 0 19 8A2 2 0 1 0 19 12"/></svg>
+            <h2>Veterinerler</h2>
+            <p>Hekimlerin uzmanlık ve müsaitliklerini yönetin.</p>
+        </a>
+        <a class="vc-sub" asp-controller="Specialties" asp-action="Index">Uzmanlık alanları →</a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="AppointmentManagement" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5H20V21H4Z M4 10H20 M8 3V7 M16 3V7 M9 15L11 17L15 13"/></svg>
+            <h2>Randevular</h2>
+            <p>Randevu taleplerini inceleyin ve yanıtlayın.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Vaccinations" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4L20 10 M16 6L19 3 M17 2L22 7 M9 6L18 15 M10 7L3 14L10 21L17 14 M6 18L2 22 M8 10L10 12"/></svg>
+            <h2>Aşı kayıtları</h2>
+            <p>Uygulanan aşıları ve sonraki dozları takip edin.</p>
+        </a>
+    </article>
+    <article class="vc-tile">
+        <a asp-controller="Reports" asp-action="Index">
+            <svg width="27" height="27" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4V20H21 M9 16V12 M14 16V5 M19 16V9"/></svg>
+            <h2>Klinik raporları</h2>
+            <p>Randevu sayılarını ve geliri inceleyin.</p>
+        </a>
+    </article>
 </div>

@@ -1,0 +1,131 @@
+:root {
+    --pine: #103f38;
+    --leaf: #047354;
+    --ink: #163932;
+    --muted: #536961;
+    --line: #dce8e3;
+    --mint: #e1f5eb;
+}
+* { box-sizing: border-box }
+html { font-size: 16px }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f7faf8;
+    color: var(--ink);
+    font: 1rem/1.55 "Segoe UI",system-ui,sans-serif;
+}
+.vc-wrap { width: min(92%, 1216px); margin-inline: auto }
+.vc-main { flex: 1; padding-block: clamp(24px,4vw,52px) 64px }
+.vc-top { background: white; border-bottom: 1px solid var(--line) }
+.vc-nav,.vc-account,.vc-brand,.vc-foot>div,.vc-cta,.vc-feature {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+.vc-nav { min-height: 80px; padding-block: 14px; flex-wrap: wrap }
+.vc-nav a,.vc-foot a,.vc-tile a,.vc-exit { color: inherit; text-decoration: none; font-weight: 600 }
+.vc-brand,.vc-nav .vc-brand,.vc-foot .vc-brand {
+    gap: 8px; font-size: 1.6rem; font-weight: 800; letter-spacing: -.055em;
+}
+.vc-nav .vc-brand { color: var(--pine); margin-right: 28px }
+.vc-nav .vc-brand svg,.vc-auth svg { color: var(--leaf) }
+.vc-account { list-style: none; margin: 0 0 0 auto; padding: 0 }
+.vc-exit { background: none; font-family: inherit; font-size: inherit; cursor: pointer }
+.vc-nav a:hover,.vc-exit:hover,.vc-tile a:hover { color: var(--leaf) }
+.vc-account li:last-child a,.vc-exit,.vc-cta {
+    display: inline-flex; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--leaf);
+}
+.vc-exit { color: var(--leaf) }
+.vc-account li:last-child a,.vc-cta,.vc-main .btn-success,.vc-main .btn-outline-success:hover {
+    background: var(--leaf); color: white; border-color: var(--leaf); text-decoration: none;
+}
+.vc-account li:last-child a:hover,.vc-cta:hover,.vc-main .btn-success:hover { background: var(--pine); color: white }
+.vc-foot { background: var(--pine); color: #effff9; padding: 24px 0 }
+.vc-foot>div { flex-wrap: wrap }
+.vc-foot small { margin-left: auto }
+.vc-foot a:hover,.vc-sub:hover { text-decoration: underline }
+.vc-main h1,.vc-main h2,.vc-main h3 { font-weight: 750; letter-spacing: -.035em; line-height: 1.15; margin-top: 0 }
+.vc-main h1 { font-size: clamp(1.8rem,3vw,2.6rem) }
+.vc-main h2 { font-size: clamp(1.45rem,2.4vw,2rem) }
+.vc-hero {
+    display: grid; grid-template-columns: 1.08fr 1fr; align-items: stretch;
+    border-radius: 30px; overflow: hidden; background: #e3f3e9;
+}
+.vc-hero>div { padding: clamp(32px,4.3vw,68px); align-self: center }
+.vc-hero h1 { font-size: clamp(2.7rem,4.7vw,4.45rem); line-height: 1.03; letter-spacing: -.055em; margin-bottom: 22px }
+.vc-hero em { color: var(--leaf); font-family: Georgia,serif; font-weight: 500 }
+.vc-hero p { max-width: 420px; margin: 0 0 30px; font-size: 1.14rem; color: #365d50 }
+.vc-hero img { display: block; width: 100%; height: 100%; object-fit: cover; min-height: 0; min-width: 0 }
+.vc-cta { font-size: 1.06rem; font-weight: 650; padding: 12px 24px }
+.vc-cta span { font-size: 1.45rem; line-height: 1 }
+#hizmetler { padding-top: 42px }
+#hizmetler h2 { margin-bottom: 24px }
+.vc-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px }
+.vc-feature { align-items: flex-start; gap: 16px }
+.vc-feature svg,.vc-tile svg {
+    width: 50px; height: 50px; padding: 12px; border-radius: 16px;
+    background: var(--mint); color: var(--leaf); flex: none;
+}
+.vc-grid article:nth-child(3n+2) svg { background: #ffeed5; color: #9a5507 }
+.vc-grid article:nth-child(3n) svg { background: #e5ebff; color: #4457a2 }
+.vc-feature h3 { font-size: 1.15rem; margin: 2px 0 7px }
+.vc-grid p { margin: 0; color: var(--muted) }
+.vc-banner {
+    position: relative; overflow: hidden; color: white; background: var(--pine);
+    border-radius: 24px; padding: clamp(24px,4vw,42px); margin-bottom: 28px;
+}
+.vc-banner p { margin: 8px 0 0; color: #d0eee1 }
+.vc-banner svg { position: absolute; width: 180px; height: 180px; right: 5%; top: -5px; transform: rotate(18deg); opacity: .1 }
+.vc-tile,.vc-paper,.vc-main .card {
+    background-color: white; border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 5px 18px #103f3808;
+}
+.vc-paper { max-width: 750px; margin: auto; padding: 32px }
+.vc-tile { transition: transform .18s, box-shadow .18s }
+.vc-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 30px #103f3810 }
+.vc-tile a { display: block; padding: 24px }
+.vc-tile a:first-child::after { content: "↗"; float: right; font-size: 22px; color: var(--leaf) }
+.vc-tile a:first-child { position: relative }
+.vc-tile a:first-child::after { position: absolute; top: 22px; right: 24px }
+.vc-tile h2 { margin: 16px 0 8px; font-size: 1.35rem }
+.vc-tile p { font-weight: 400 }
+.vc-tile .vc-sub { color: var(--leaf); padding-top: 0 }
+.vc-auth { max-width: 480px; margin: auto }
+.vc-auth h1 { margin: 14px 0; font-size: 1.9rem }
+.vc-main .card-body { padding: 1.4rem }
+.vc-main .card-header { border-radius: 17px 17px 0 0 }
+.vc-main .btn,.vc-main .form-control,.vc-main .form-select,.vc-main .alert { border-radius: 10px }
+.vc-main .btn { font-weight: 600 }
+.vc-main .form-control,.vc-main .form-select { min-height: 44px }
+.vc-main .form-control:focus,.vc-main .form-select:focus { border-color: var(--leaf); box-shadow: 0 0 0 3px #04735424 }
+.vc-main .table { color: var(--ink); border-color: var(--line) }
+.vc-main .table td,.vc-main .table th { padding: .85rem }
+.vc-main .badge { border-radius: 20px; padding: .55em .85em }
+.vc-main .table-responsive { background: white; border-radius: 12px }
+.vc-main .text-success { color: var(--leaf) !important }
+.vc-main .btn-outline-success:not(:hover):not(:active) { color: var(--leaf); border-color: var(--leaf) }
+a:focus-visible,button:focus-visible { outline: 3px solid #dc8323; outline-offset: 3px }
+@media(max-width: 990px) {
+    .vc-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .vc-nav,.vc-account { gap: 14px }
+    .vc-nav .vc-brand { margin: 0 }
+    .vc-hero h1 { font-size: 2.65rem }
+}
+@media(max-width: 800px) {
+    .vc-hero,.vc-grid { grid-template-columns: 1fr }
+    .vc-hero img { height: auto; aspect-ratio: 1.55 }
+    .vc-hero>div { padding: 28px 22px }
+    .vc-hero h1 { font-size: clamp(2rem,9vw,3rem) }
+    .vc-hero p { font-size: 1rem; margin-bottom: 20px }
+    .vc-nav,.vc-account,.vc-foot>div { gap: 12px; font-size: .89rem }
+    .vc-nav .vc-brand,.vc-foot .vc-brand { font-size: 1.25rem; gap: 4px }
+    .vc-brand svg { width: 28px }
+    .vc-nav { justify-content: space-between }
+    .vc-account { width: 100%; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px }
+    .vc-account li:last-child a,.vc-exit { padding: 7px 12px }
+    .vc-main .table td,.vc-main .table th { padding: .55rem }
+}
+@media(prefers-reduced-motion:reduce) { .vc-tile:hover { transform: none } }
